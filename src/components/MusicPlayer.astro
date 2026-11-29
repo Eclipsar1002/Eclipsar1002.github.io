@@ -46,42 +46,42 @@ const waveLines = Array.from({ length: 160 }, (_, index) => index * 360 / 160);
 </div>
 
 <style>
-  .mp-lyrics { position: absolute; top: -30px; left: 0; width: 100%; height: 24px; overflow: hidden; text-align: center; color: #ffffff65; font-size: .75rem; line-height: 24px; }
+  .mp-lyrics { position: absolute; top: -30px; left: 0; width: 100%; height: 24px; overflow: hidden; text-align: center; color: color-mix(in srgb, var(--color-ink) 39.6%, transparent); font-size: .75rem; line-height: 24px; }
   .mp-lyrics :global(p) { margin: 0; padding: 0 .5rem; height: 24px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: color .2s; }
-  .mp-lyrics :global(.is-current) { color: #ffffffe0; }
-  .music-player { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: .5rem .25rem; width: 100%; padding: 1.15rem 1rem; border: 1px solid #ffffff20; border-radius: 1.25rem; background: linear-gradient(135deg, #ffffff08, #ffffff02); backdrop-filter: blur(20px); color: #e4e4e7; }
+  .mp-lyrics :global(.is-current) { color: color-mix(in srgb, var(--color-ink) 87.8%, transparent); }
+  .music-player { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: .5rem .25rem; width: 100%; padding: 1.15rem 1rem; border: 1px solid color-mix(in srgb, var(--color-ink) 12.5%, transparent); border-radius: 1.25rem; background: linear-gradient(135deg, color-mix(in srgb, var(--color-ink) 3.1%, transparent), color-mix(in srgb, var(--color-ink) 0.8%, transparent)); backdrop-filter: blur(20px); color: var(--color-strong); }
   .mp-left { min-width: 0; padding-left: .25rem; }
-  .mp-kicker { font-size: .58rem; letter-spacing: .15em; text-transform: uppercase; color: #a1a1aa; margin: 0 0 .85rem; }
+  .mp-kicker { font-size: .58rem; letter-spacing: .15em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 .85rem; }
   .mp-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .mp-tabs button { padding: .4rem .65rem; font-size: .7rem; border: 1px solid #ffffff25; border-radius: 2rem; background: #ffffff06; color: #e4e4e7; cursor: pointer; min-height: 34px; }
-  .mp-tabs button:hover { border-color: #ffffff70; background: #ffffff10; }
-  .mp-playlist-label { display: block; margin: .9rem 0 .35rem; font-size: .62rem; color: #a1a1aa; letter-spacing: .03em; }
-  .mp-playlist-input { display: block; width: 100%; min-width: 0; font: inherit; font-size: .72rem; border: 0; border-bottom: 1px solid #ffffff35; border-radius: 0; padding: .45rem 0; background: transparent; color: #f4f4f5; outline-offset: 4px; }
-  .mp-playlist-input:focus { border-bottom-color: #ffffffa0; }
+  .mp-tabs button { padding: .4rem .65rem; font-size: .7rem; border: 1px solid color-mix(in srgb, var(--color-ink) 14.5%, transparent); border-radius: 2rem; background: color-mix(in srgb, var(--color-ink) 2.4%, transparent); color: var(--color-strong); cursor: pointer; min-height: 34px; }
+  .mp-tabs button:hover { border-color: color-mix(in srgb, var(--color-ink) 43.9%, transparent); background: color-mix(in srgb, var(--color-ink) 6.3%, transparent); }
+  .mp-playlist-label { display: block; margin: .9rem 0 .35rem; font-size: .62rem; color: var(--color-muted); letter-spacing: .03em; }
+  .mp-playlist-input { display: block; width: 100%; min-width: 0; font: inherit; font-size: .72rem; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 20.8%, transparent); border-radius: 0; padding: .45rem 0; background: transparent; color: var(--color-ink); outline-offset: 4px; }
+  .mp-playlist-input:focus { border-bottom-color: color-mix(in srgb, var(--color-ink) 62.7%, transparent); }
   .mp-playlist-form { display: flex; align-items: center; gap: .4rem; }
-  .mp-playlist-apply { flex-shrink: 0; padding: .3rem .4rem; border: 1px solid #ffffff25; border-radius: .4rem; color: #d4d4d8; font-size: .65rem; cursor: pointer; }
-  .mp-playlist-input::placeholder { color: #71717a; font-size: .65rem; }
+  .mp-playlist-apply { flex-shrink: 0; padding: .3rem .4rem; border: 1px solid color-mix(in srgb, var(--color-ink) 14.5%, transparent); border-radius: .4rem; color: var(--color-body); font-size: .65rem; cursor: pointer; }
+  .mp-playlist-input::placeholder { color: var(--color-subtle); font-size: .65rem; }
   .mp-meta { margin-top: 1rem; min-height: 2.6rem; }
   .mp-title { font-size: .85rem; font-weight: 500; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mp-artist { margin-top: .25rem; font-size: .7rem; color: #a1a1aa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-artist { margin-top: .25rem; font-size: .7rem; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mp-controls { display: flex; align-items: center; gap: .6rem; margin-top: .7rem; }
-  .mp-btn { display: inline-grid; place-items: center; height: 36px; width: 36px; flex-shrink: 0; border: none; border-radius: 50%; color: #d4d4d8; background: transparent; cursor: pointer; font-size: .85rem; }
-  .mp-btn:hover { background: #ffffff12; color: white; }
-  .mp-btn-play { border: 1px solid #ffffff55; width: 42px; height: 42px; background: #ffffff08; }
+  .mp-btn { display: inline-grid; place-items: center; height: 36px; width: 36px; flex-shrink: 0; border: none; border-radius: 50%; color: var(--color-body); background: transparent; cursor: pointer; font-size: .85rem; }
+  .mp-btn:hover { background: color-mix(in srgb, var(--color-ink) 7.1%, transparent); color: var(--color-ink); }
+  .mp-btn-play { border: 1px solid color-mix(in srgb, var(--color-ink) 33.3%, transparent); width: 42px; height: 42px; background: color-mix(in srgb, var(--color-ink) 3.1%, transparent); }
   .mp-disc { position: relative; width: 100%; aspect-ratio: 1; }
   .mp-spectrum { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .mp-spectrum line { stroke: rgba(255, 255, 255, .65); stroke-width: 1.7; stroke-linecap: round; }
-  .mp-cover { position: absolute; inset: 17%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle, #27272a, #09090b); box-shadow: 0 0 0 1px #ffffff25, 0 8px 32px #0005; animation: record-spin 28s linear infinite; animation-play-state: paused; }
+  .mp-spectrum line { stroke: color-mix(in srgb, var(--color-ink) 65%, transparent); stroke-width: 1.7; stroke-linecap: round; }
+  .mp-cover { position: absolute; inset: 17%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle, var(--color-line), var(--color-code)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 14.5%, transparent), 0 8px 32px #0005; animation: record-spin 28s linear infinite; animation-play-state: paused; }
   .mp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .is-playing .mp-cover { animation-play-state: running; }
   .mp-bottom { position: relative; grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; margin-top: calc(.6rem + 32px); }
   /* Grow into the reserved lyric space without moving the links below the card. */
   .music-player { margin-bottom: -32px; }
   .mp-progress { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; }
-  .mp-time { font-size: .6rem; font-variant-numeric: tabular-nums; color: #a1a1aa; }
-  .mp-range { min-width: 0; width: 100%; height: 3px; accent-color: #e4e4e7; cursor: pointer; }
-  .mp-volume { display: flex; align-items: center; gap: .4rem; width: 4rem; color: #a1a1aa; font-size: .75rem; }
-  .mp-error { grid-column: 1 / -1; color: #fecaca; font-size: .75rem; line-height: 1.6; margin-top: .5rem; }
+  .mp-time { font-size: .6rem; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+  .mp-range { min-width: 0; width: 100%; height: 3px; accent-color: var(--color-strong); cursor: pointer; }
+  .mp-volume { display: flex; align-items: center; gap: .4rem; width: 4rem; color: var(--color-muted); font-size: .75rem; }
+  .mp-error { grid-column: 1 / -1; color: var(--color-error); font-size: .75rem; line-height: 1.6; margin-top: .5rem; }
   .mp-error[hidden] { display: none; }
   @keyframes record-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .mp-cover { animation: none; } }

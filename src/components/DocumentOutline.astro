@@ -69,17 +69,17 @@
 </script>
 
 <style>
-  .document-outline { position: fixed; left: max(1rem, calc(50% - 42rem)); top: 8rem; bottom: var(--outline-bottom, 1.5rem); width: 12rem; color: #a1a1aa; font-size: .8rem; }
+  .document-outline { position: fixed; left: max(1rem, calc(50% - 42rem)); top: 8rem; bottom: var(--outline-bottom, 1.5rem); width: 12rem; color: var(--color-muted); font-size: .8rem; }
   .document-outline[hidden] { display: none; }
-  summary { cursor: pointer; color: #d4d4d8; font-size: .85rem; }
+  summary { cursor: pointer; color: var(--color-body); font-size: .85rem; }
   .document-outline details[open] { display: flex; flex-direction: column; height: 100%; }
   summary { flex-shrink: 0; }
   nav { display: grid; align-content: start; gap: .2rem; margin-top: .8rem; min-height: 0; max-height: max(0px, calc(100dvh - 8rem - var(--outline-bottom, 1.5rem) - 2.25rem)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   nav::-webkit-scrollbar { display: none; }
-  nav :global(a) { display: block; border-left: 1px solid #ffffff18; padding: .4rem .65rem; line-height: 1.65; transition: color .15s, border-color .15s; overflow-wrap: anywhere; }
+  nav :global(a) { display: block; border-left: 1px solid color-mix(in srgb, var(--color-ink) 9.4%, transparent); padding: .4rem .65rem; line-height: 1.65; transition: color .15s, border-color .15s; overflow-wrap: anywhere; }
   nav :global(a[data-depth="3"]) { padding-left: 1.25rem; }
   nav :global(a[data-depth="4"]) { padding-left: 1.85rem; }
-  nav :global(a:hover), nav :global(a[aria-current]) { color: #fafafa; border-color: #ffffffb0; }
+  nav :global(a:hover), nav :global(a[aria-current]) { color: var(--color-ink); border-color: color-mix(in srgb, var(--color-ink) 69%, transparent); }
   .document-outline details { background: transparent; }
   @media (max-width: 1279px) {
     .document-outline { position: relative; left: auto; top: auto; bottom: auto; width: auto; margin: 2rem 0 0; }

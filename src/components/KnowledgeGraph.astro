@@ -28,24 +28,24 @@ const { graph, labels = { repulsion: '斥力', distance: '间距', motion: '动�
 const graphId = `knowledge-graph-${Math.random().toString(36).slice(2)}`;
 ---
 
-<div class="rounded-lg border border-white/10 bg-white/[0.03] p-4">
+<div class="rounded-lg border border-ink/10 bg-ink/[0.03] p-4">
 	<div
 		id={graphId}
 		data-knowledge-graph
-		class="h-[520px] overflow-hidden rounded-lg border border-white/10 bg-black/30"
+		class="h-[520px] overflow-hidden rounded-lg border border-ink/10 bg-canvas/30"
 	></div>
-	<div class="mt-4 grid gap-4 text-xs text-zinc-500 sm:grid-cols-3">
+	<div class="mt-4 grid gap-4 text-xs text-subtle sm:grid-cols-3">
 		<label class="grid gap-2">
 			<span>{labels.repulsion}</span>
-			<input data-graph-control="repulsion" class="w-full accent-white" type="range" min="280" max="1600" value="780" step="20" />
+			<input data-graph-control="repulsion" class="w-full accent-ink" type="range" min="280" max="1600" value="780" step="20" />
 		</label>
 		<label class="grid gap-2">
 			<span>{labels.distance}</span>
-			<input data-graph-control="distance" class="w-full accent-white" type="range" min="80" max="260" value="155" step="5" />
+			<input data-graph-control="distance" class="w-full accent-ink" type="range" min="80" max="260" value="155" step="5" />
 		</label>
 		<label class="grid gap-2">
 			<span>{labels.motion}</span>
-			<input data-graph-control="motion" class="w-full accent-white" type="range" min="0" max="80" value="24" step="2" />
+			<input data-graph-control="motion" class="w-full accent-ink" type="range" min="0" max="80" value="24" step="2" />
 		</label>
 	</div>
 </div>
@@ -110,7 +110,7 @@ const graphId = `knowledge-graph-${Math.random().toString(36).slice(2)}`;
 
 		const edgeElements = visibleEdges.map((edge) => {
 			const line = document.createElementNS(svgNS, 'line');
-			line.setAttribute('stroke', 'rgba(255,255,255,0.34)');
+			line.style.stroke = 'color-mix(in srgb, var(--color-ink) 34%, transparent)';
 			line.setAttribute('stroke-width', '1.5');
 			line.setAttribute('stroke-linecap', 'round');
 			edgeGroup.append(line);
@@ -125,15 +125,15 @@ const graphId = `knowledge-graph-${Math.random().toString(36).slice(2)}`;
 
 			const circle = document.createElementNS(svgNS, 'circle');
 			circle.setAttribute('r', `${radius}`);
-			circle.setAttribute('fill', 'white');
-			circle.setAttribute('stroke', 'rgba(255,255,255,0.35)');
+			circle.style.fill = 'var(--color-ink)';
+			circle.style.stroke = 'color-mix(in srgb, var(--color-ink) 35%, transparent)';
 			circle.setAttribute('stroke-width', '1');
 
 			const label = document.createElementNS(svgNS, 'text');
 			label.textContent = node.label;
 			label.setAttribute('x', `${radius + 5}`);
 			label.setAttribute('y', '4');
-			label.setAttribute('fill', 'white');
+			label.style.fill = 'var(--color-ink)';
 			label.setAttribute('font-size', `${Math.min(13, 11 + Math.sqrt(degree) * 0.35)}`);
 			label.setAttribute('font-family', 'ui-sans-serif, system-ui, sans-serif');
 

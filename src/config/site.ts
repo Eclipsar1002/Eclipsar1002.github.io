@@ -79,7 +79,6 @@ const siteConfigs = {
 		},
 
 		ui: {
-			headerCta: "打个招呼",
 			projectCta: "查看项目 ->",
 			projectLiveCta: "访问项目",
 			projectRepoCta: "查看代码",

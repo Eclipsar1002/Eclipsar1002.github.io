@@ -14,21 +14,21 @@ const { locale, previous, next } = Astro.props;
 const labels = locale === 'zh'
 	? { navigation: '文章导航', previous: '上一篇', next: '下一篇' }
 	: { navigation: 'Article navigation', previous: 'Previous post', next: 'Next post' };
-const linkClass = 'grid min-w-0 content-start gap-1 rounded-lg border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/30 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+const linkClass = 'grid min-w-0 content-start gap-1 rounded-lg border border-ink/10 bg-ink/[0.03] p-4 transition hover:border-ink/30 hover:bg-ink/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 ---
 
 {(previous || next) && (
-	<nav aria-label={labels.navigation} class="mt-12 grid gap-3 border-t border-white/10 pt-6 sm:grid-cols-2">
+	<nav aria-label={labels.navigation} class="mt-12 grid gap-3 border-t border-ink/10 pt-6 sm:grid-cols-2">
 		{previous && (
 			<a href={previous.href} rel="prev" class={linkClass}>
-				<span class="text-sm text-zinc-400"><span aria-hidden="true">← </span>{labels.previous}</span>
-				<span class="break-words text-sm font-medium leading-6 text-white">{previous.title}</span>
+				<span class="text-sm text-muted"><span aria-hidden="true">← </span>{labels.previous}</span>
+				<span class="break-words text-sm font-medium leading-6 text-ink">{previous.title}</span>
 			</a>
 		)}
 		{next && (
 			<a href={next.href} rel="next" class:list={[linkClass, 'sm:col-start-2 sm:text-right']}>
-				<span class="text-sm text-zinc-400">{labels.next}<span aria-hidden="true"> →</span></span>
-				<span class="break-words text-sm font-medium leading-6 text-white">{next.title}</span>
+				<span class="text-sm text-muted">{labels.next}<span aria-hidden="true"> →</span></span>
+				<span class="break-words text-sm font-medium leading-6 text-ink">{next.title}</span>
 			</a>
 		)}
 	</nav>

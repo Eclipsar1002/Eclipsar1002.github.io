@@ -29,7 +29,7 @@ const backgroundImageStyle = [
 ---
 
 <!doctype html>
-<html lang={locales[locale].lang}>
+<html lang={locales[locale].lang} data-theme="dark">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,15 +42,21 @@ const backgroundImageStyle = [
 		<meta property="og:type" content="website" />
 		<link rel="alternate" hreflang="zh-CN" href={localizePath('zh', currentPath)} />
 		<link rel="alternate" hreflang="en" href={localizePath('en', currentPath)} />
+		<script is:inline>
+			try {
+				if (localStorage.getItem('atlas.theme') === 'light') document.documentElement.dataset.theme = 'light';
+			} catch {
+				// The default theme still works when browser storage is unavailable.
+			}
+		</script>
 		<ClientRouter />
 		<title>{pageTitle}</title>
 	</head>
-	<body class="min-h-screen bg-black text-white antialiased">
+	<body class="min-h-screen bg-canvas text-ink antialiased">
 		<div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" transition:persist="site-background" transition:name="site-background" transition:animate="none">
 			<div data-site-background data-default-image={background.image} data-default-mobile-image={background.mobileImage} data-default-brightness={background.brightness} data-default-blur={background.blur} class="absolute inset-0 bg-cover bg-center bg-no-repeat" style={backgroundImageStyle}></div>
-
-
 			<RainEffect />
+			<div class="site-background-veil absolute inset-0" aria-hidden="true"></div>
 		</div>
 		<Header />
 		<AppearanceControls />
@@ -75,6 +81,25 @@ const backgroundImageStyle = [
     return isSectionList(event.from) && isSectionList(event.to) &&
       event.from.pathname.replace(/\/$/, '') !== event.to.pathname.replace(/\/$/, '');
   }
+
+  function syncThemeToggle() {
+    const button = document.querySelector('[data-theme-toggle]');
+    button?.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'light'));
+  }
+
+  syncThemeToggle();
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
+    const root = document.documentElement;
+    const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = theme;
+    syncThemeToggle();
+    try {
+      localStorage.setItem('atlas.theme', theme);
+    } catch {
+      // The toggle still works for this visit.
+    }
+  });
 
   let returningTitle = '';
   let sharedTitleStyle = '';
@@ -104,6 +129,7 @@ const backgroundImageStyle = [
     }
   });
   document.addEventListener('astro:before-swap', event => {
+    event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme ?? 'dark';
     event.newDocument.documentElement.toggleAttribute('data-entry-title-slide', useSectionSlide(event));
     if (sharedTitleStyle) {
       const style = event.newDocument.createElement('style');
@@ -112,6 +138,7 @@ const backgroundImageStyle = [
     }
   });
   document.addEventListener('astro:after-swap', () => {
+    syncThemeToggle();
     if (!returningTitle) return;
     const title = [...document.querySelectorAll<HTMLElement>('.entry-transition-title')]
       .find(element => getComputedStyle(element).viewTransitionName === returningTitle);
@@ -127,6 +154,9 @@ const backgroundImageStyle = [
 </script>
 
 <style>
+  :global(html[data-theme='light']) .site-background-veil {
+    background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
+  }
   [data-site-background] { background-image: var(--desktop-background); }
   @media (max-width: 767px) {
     [data-site-background] { background-image: var(--mobile-background); }

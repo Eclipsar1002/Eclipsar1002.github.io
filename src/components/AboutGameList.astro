@@ -29,20 +29,20 @@ const games = items.map((item) => (typeof item === 'string' ? { label: item } : 
 						<img
 							src={game.icon}
 							alt=""
-							class="h-12 w-12 shrink-0 rounded bg-zinc-950 object-cover ring-1 ring-white/10"
+							class="h-12 w-12 shrink-0 rounded bg-code object-cover ring-1 ring-ink/10"
 							loading="lazy"
 						/>
 					)}
 					<div class="min-w-0">
 						<div class="flex flex-wrap items-center gap-2">
-							<h3 class="truncate text-base font-semibold text-white">{game.label}</h3>
+							<h3 class="truncate text-base font-semibold text-ink">{game.label}</h3>
 							{game.gameId && (
-								<span class="rounded-full border border-white/10 bg-black/30 px-2 py-0.5 text-xs text-zinc-500">
+								<span class="rounded-full border border-ink/10 bg-canvas/30 px-2 py-0.5 text-xs text-subtle">
 									ID {game.gameId}
 								</span>
 							)}
 						</div>
-						{game.description && <p class="mt-2 text-sm leading-6 text-zinc-400">{game.description}</p>}
+						{game.description && <p class="mt-2 text-sm leading-6 text-muted">{game.description}</p>}
 					</div>
 				</>
 			);
@@ -51,14 +51,14 @@ const games = items.map((item) => (typeof item === 'string' ? { label: item } : 
 				<a
 					href={game.href}
 					class:list={[
-						'group flex gap-4 rounded-lg border border-white/10 bg-white/[0.03] p-5 transition',
-						'hover:border-white/30 hover:bg-white/[0.06]',
+						'group flex gap-4 rounded-lg border border-ink/10 bg-ink/[0.03] p-5 transition',
+						'hover:border-ink/30 hover:bg-ink/[0.06]',
 					]}
 				>
 					{content}
 				</a>
 			) : (
-				<article class="flex gap-4 rounded-lg border border-white/10 bg-white/[0.03] p-5">
+				<article class="flex gap-4 rounded-lg border border-ink/10 bg-ink/[0.03] p-5">
 					{content}
 				</article>
 			);
