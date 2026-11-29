@@ -56,26 +56,26 @@ const labels = {
 ---
 
 <section class="mx-auto max-w-6xl px-5 py-16">
-	<div data-steam-profile data-labels={JSON.stringify(labels[locale])} class="rounded-lg border border-ink/10 bg-ink/[0.03] p-6">
+	<div data-steam-profile data-labels={JSON.stringify(labels[locale])} class="rounded-lg border border-white/10 bg-white/[0.03] p-6">
 		<div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
 			<div class="flex items-center gap-4">
-				<img data-steam-avatar hidden class="h-16 w-16 rounded-lg border border-ink/10 bg-panel object-cover" alt="" loading="lazy" />
+				<img data-steam-avatar hidden class="h-16 w-16 rounded-lg border border-white/10 bg-zinc-900 object-cover" alt="" loading="lazy" />
 				<div>
-					<p class="text-sm uppercase tracking-[0.24em] text-subtle">{labels[locale].title}</p>
-					<a data-steam-name class="mt-2 block text-2xl font-semibold text-ink transition hover:text-strong">{labels[locale].loading}</a>
-					<p data-steam-level class="mt-1 text-sm text-subtle"></p>
+					<p class="text-sm uppercase tracking-[0.24em] text-zinc-500">{labels[locale].title}</p>
+					<a data-steam-name class="mt-2 block text-2xl font-semibold text-white transition hover:text-zinc-200">{labels[locale].loading}</a>
+					<p data-steam-level class="mt-1 text-sm text-zinc-500"></p>
 				</div>
 			</div>
-			<div class="rounded-lg border border-ink/10 bg-canvas/20 px-4 py-3 text-sm text-body md:min-w-64">
-				<p class="text-subtle">{labels[locale].current}</p>
-				<a data-steam-current class="mt-1 block font-medium text-ink transition hover:text-strong">{labels[locale].loading}</a>
+			<div class="rounded-lg border border-white/10 bg-black/20 px-4 py-3 text-sm text-zinc-300 md:min-w-64">
+				<p class="text-zinc-500">{labels[locale].current}</p>
+				<a data-steam-current class="mt-1 block font-medium text-white transition hover:text-zinc-200">{labels[locale].loading}</a>
 			</div>
 		</div>
 
 		<div class="mt-8">
-			<h3 class="text-sm uppercase tracking-[0.24em] text-subtle">{labels[locale].recent}</h3>
+			<h3 class="text-sm uppercase tracking-[0.24em] text-zinc-500">{labels[locale].recent}</h3>
 			<div data-steam-recent class="mt-4 grid gap-3 md:grid-cols-3">
-				<p class="text-sm text-subtle">{labels[locale].loading}</p>
+				<p class="text-sm text-zinc-500">{labels[locale].loading}</p>
 			</div>
 		</div>
 	</div>
@@ -129,13 +129,13 @@ const labels = {
 			if (level) level.textContent = '';
 			if (current) current.textContent = labels.unavailable;
 			setLink(current, undefined);
-			if (recent) recent.innerHTML = `<p class="text-sm text-subtle">${labels.noRecent}</p>`;
+			if (recent) recent.innerHTML = `<p class="text-sm text-zinc-500">${labels.noRecent}</p>`;
 		};
 
 		const renderRecentGames = (games) => {
 			if (!recent) return;
 			if (!games?.length) {
-				recent.innerHTML = `<p class="text-sm text-subtle">${labels.noRecent}</p>`;
+				recent.innerHTML = `<p class="text-sm text-zinc-500">${labels.noRecent}</p>`;
 				return;
 			}
 
@@ -143,7 +143,7 @@ const labels = {
 				...games.map((game) => {
 					const link = document.createElement('a');
 					link.href = game.storeUrl;
-					link.className = 'rounded-lg border border-ink/10 bg-canvas/20 p-4 transition hover:border-ink/30 hover:bg-ink/[0.06]';
+					link.className = 'rounded-lg border border-white/10 bg-black/20 p-4 transition hover:border-white/30 hover:bg-white/[0.06]';
 
 					const row = document.createElement('div');
 					row.className = 'flex items-center gap-3';
@@ -153,17 +153,17 @@ const labels = {
 						icon.src = game.iconUrl;
 						icon.alt = '';
 						icon.loading = 'lazy';
-						icon.className = 'h-8 w-8 rounded bg-panel object-cover';
+						icon.className = 'h-8 w-8 rounded bg-zinc-900 object-cover';
 						row.append(icon);
 					}
 
 					const title = document.createElement('p');
-					title.className = 'line-clamp-2 text-sm font-medium text-ink';
+					title.className = 'line-clamp-2 text-sm font-medium text-white';
 					title.textContent = game.name;
 					row.append(title);
 
 					const playtime = document.createElement('p');
-					playtime.className = 'mt-3 text-xs text-subtle';
+					playtime.className = 'mt-3 text-xs text-zinc-500';
 					playtime.textContent = labels.totalPlaytime.replace('{time}', formatPlaytime(game.playtimeForeverMinutes));
 
 					link.append(row, playtime);

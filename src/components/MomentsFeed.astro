@@ -55,21 +55,21 @@ const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', 
 
 <style>
   .moments-feed { padding-left: 1rem; }
-  .moment { position: relative; border-left: 1px solid color-mix(in srgb, var(--color-ink) 12.5%, transparent); padding: 0 0 2.5rem 2rem; scroll-margin-top: 8rem; }
-  .moment-date { position: relative; padding-bottom: 1rem; color: var(--color-muted); font-size: .8rem; }
-  .moment-date a:hover { color: var(--color-ink); }
-  .moment-dot { position: absolute; left: -2.3rem; top: .3rem; height: .55rem; width: .55rem; border-radius: 50%; background: var(--color-body); box-shadow: 0 0 0 5px var(--color-panel); }
-  .moment-card { border: 1px solid color-mix(in srgb, var(--color-ink) 9.4%, transparent); border-radius: 1rem; padding: 1.5rem; background: color-mix(in srgb, var(--color-ink) 2%, transparent); backdrop-filter: blur(14px); }
-  h2 { color: var(--color-ink); font-size: 1.15rem; margin-bottom: .75rem; font-weight: 600; }
+  .moment { position: relative; border-left: 1px solid #ffffff20; padding: 0 0 2.5rem 2rem; scroll-margin-top: 8rem; }
+  .moment-date { position: relative; padding-bottom: 1rem; color: #a1a1aa; font-size: .8rem; }
+  .moment-date a:hover { color: white; }
+  .moment-dot { position: absolute; left: -2.3rem; top: .3rem; height: .55rem; width: .55rem; border-radius: 50%; background: #d4d4d8; box-shadow: 0 0 0 5px #111113; }
+  .moment-card { border: 1px solid #ffffff18; border-radius: 1rem; padding: 1.5rem; background: #ffffff05; backdrop-filter: blur(14px); }
+  h2 { color: #fafafa; font-size: 1.15rem; margin-bottom: .75rem; font-weight: 600; }
   .moment-images { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin-top: 1.25rem; }
-  .moment-images a { overflow: hidden; border-radius: .65rem; background: color-mix(in srgb, var(--color-ink) 2%, transparent); }
+  .moment-images a { overflow: hidden; border-radius: .65rem; background: #ffffff05; }
   .moment-images img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .3s; }
   .moment-images a:hover img { transform: scale(1.035); }
   .single-image { grid-template-columns: minmax(0, 1fr); }
   .single-image img { aspect-ratio: auto; max-height: 36rem; object-fit: contain; }
-  .moment-tags { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; font-size: .8rem; color: var(--color-muted); }
-  .moments-empty { padding: 4rem 1.25rem; text-align: center; border: 1px dashed color-mix(in srgb, var(--color-ink) 14.5%, transparent); border-radius: 1rem; color: var(--color-muted); }
-  .moments-empty > span { display: block; font-size: 2rem; color: var(--color-strong); margin-bottom: 1.5rem; }
+  .moment-tags { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; font-size: .8rem; color: #a1a1aa; }
+  .moments-empty { padding: 4rem 1.25rem; text-align: center; border: 1px dashed #ffffff25; border-radius: 1rem; color: #a1a1aa; }
+  .moments-empty > span { display: block; font-size: 2rem; color: #e4e4e7; margin-bottom: 1.5rem; }
   .moments-empty p + p { margin-top: .75rem; font-size: .85rem; }
   @media (max-width: 480px) {
     .moments-feed { padding-left: .35rem; }
@@ -115,7 +115,7 @@ const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', 
 
 <style>
   .moment-body.is-collapsed { max-height: 19rem; overflow: hidden; mask-image: linear-gradient(#000 75%, transparent); }
-  .moment-expand { margin-top: 1rem; padding: .4rem .75rem; border: 1px solid color-mix(in srgb, var(--color-ink) 12.5%, transparent); border-radius: 999px; color: var(--color-body); font-size: .8rem; background: color-mix(in srgb, var(--color-ink) 2.4%, transparent); cursor: pointer; }
-  .moment-expand:hover { background: color-mix(in srgb, var(--color-ink) 7.1%, transparent); color: var(--color-ink); }
+  .moment-expand { margin-top: 1rem; padding: .4rem .75rem; border: 1px solid #ffffff20; border-radius: 999px; color: #d4d4d8; font-size: .8rem; background: #ffffff06; cursor: pointer; }
+  .moment-expand:hover { background: #ffffff12; color: white; }
   .moment-card { scroll-margin-top: 7rem; }
 </style>

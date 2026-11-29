@@ -34,21 +34,21 @@ const formattedDate = date?.toLocaleDateString('zh-CN', {
 
 <Layout title={title} description={description}>
 	<article data-lightbox-gallery class="mx-auto max-w-3xl px-5 py-16 md:py-24">
-		<a href={backHref || localizePath(locale, Astro.url.pathname.includes('/blog') ? '/blog' : '/projects')} class="text-sm text-subtle transition hover:text-ink">
+		<a href={backHref || localizePath(locale, Astro.url.pathname.includes('/blog') ? '/blog' : '/projects')} class="text-sm text-zinc-500 transition hover:text-white">
 			{siteConfig.ui.backToList}
 		</a>
-		<header class="mt-10 border-b border-ink/10 pb-10">
-			<div class="flex flex-wrap gap-3 text-sm text-subtle">
+		<header class="mt-10 border-b border-white/10 pb-10">
+			<div class="flex flex-wrap gap-3 text-sm text-zinc-500">
 				{formattedDate && <span>{formattedDate}</span>}
 				{formattedStats && <span>{formattedStats.wordCount}</span>}
 				{formattedStats && <span>{formattedStats.readingTime}</span>}
 			</div>
-			<h1 class:list={['mt-4 text-4xl font-semibold tracking-normal text-ink md:text-6xl', heroTransitionName && 'entry-transition-title']} transition:name={heroTransitionName}>{title}</h1>
-			<p class="mt-5 text-lg leading-8 text-muted">{description}</p>
+			<h1 class:list={['mt-4 text-4xl font-semibold tracking-normal text-white md:text-6xl', heroTransitionName && 'entry-transition-title']} transition:name={heroTransitionName}>{title}</h1>
+			<p class="mt-5 text-lg leading-8 text-zinc-400">{description}</p>
 			{tags.length > 0 && (
 				<div class="mt-6 flex flex-wrap gap-2">
 					{tags.map((tag) => (
-						<span class="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-xs font-medium text-tag">#{tag}</span>
+						<span class="rounded-full border border-blue-400/25 bg-blue-400/10 px-3 py-1 text-xs font-medium text-blue-200">#{tag}</span>
 					))}
 				</div>
 			)}
@@ -56,7 +56,7 @@ const formattedDate = date?.toLocaleDateString('zh-CN', {
 				<img
 					src={cover}
 					alt=""
-					class="mt-8 aspect-[16/8] w-full rounded-lg border border-ink/10 bg-panel object-cover"
+					class="mt-8 aspect-[16/8] w-full rounded-lg border border-white/10 bg-zinc-900 object-cover"
 					loading="eager"
 					decoding="async"
 				/>
@@ -68,13 +68,13 @@ const formattedDate = date?.toLocaleDateString('zh-CN', {
 			<slot />
 		</div>
 		{backlinks.length > 0 && (
-			<section class="mt-12 border-t border-ink/10 pt-8">
-				<h2 class="text-2xl font-semibold text-ink">{locale === 'zh' ? '反向链接' : 'Backlinks'}</h2>
+			<section class="mt-12 border-t border-white/10 pt-8">
+				<h2 class="text-2xl font-semibold text-white">{locale === 'zh' ? '反向链接' : 'Backlinks'}</h2>
 				<div class="mt-4 grid gap-3">
 					{backlinks.map((link) => (
-						<a href={localizePath(locale, `/blog/${link.id}`)} class="rounded-lg border border-ink/10 bg-ink/[0.03] p-4 transition hover:border-ink/30">
-							<p class="font-medium text-ink">{link.title}</p>
-							<p class="mt-2 text-sm leading-6 text-muted">{link.description}</p>
+						<a href={localizePath(locale, `/blog/${link.id}`)} class="rounded-lg border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/30">
+							<p class="font-medium text-white">{link.title}</p>
+							<p class="mt-2 text-sm leading-6 text-zinc-400">{link.description}</p>
 						</a>
 					))}
 				</div>

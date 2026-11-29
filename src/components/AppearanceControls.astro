@@ -1,14 +1,9 @@
----
-import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/background-brightness';
----
-
 <details class="appearance-controls" data-appearance-controls>
   <summary aria-label="调整网站背景和明暗">◐ <span>外观</span></summary>
   <div class="appearance-panel">
     <p class="appearance-title">留一个舒服的亮度</p>
     <label for="background-brightness">背景明暗 <output data-brightness-value></output></label>
-    <input id="background-brightness" data-brightness type="range" min={MIN_BRIGHTNESS * 100} max={MAX_BRIGHTNESS * 100} step="1" aria-describedby="brightness-hint" />
-    <p id="brightness-hint">达到 {LIGHT_THRESHOLD * 100}% 时切换为深色文字</p>
+    <input id="background-brightness" data-brightness type="range" min="10" max="100" step="1" />
     <label class="rain-toggle" for="background-glass">背景毛玻璃 <input id="background-glass" data-glass-toggle type="checkbox" /></label>
     <label class="rain-toggle" for="background-rain">背景雨滴 <input id="background-rain" data-rain-toggle type="checkbox" /></label>
     <label class="rain-toggle" for="rain-listening">听雨模式 <input id="rain-listening" data-rain-listening type="checkbox" /></label>
@@ -27,7 +22,6 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
 
 <script>
   import { load, save } from '../lib/storage';
-  import { brightnessTheme, DARK_PRESET, MAX_BRIGHTNESS } from '../lib/background-brightness';
   import { rainAudioState, setRainAudio, setRainVolume } from '../lib/rain-audio';
 
   function mountAppearance() {
@@ -41,8 +35,6 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
     document.addEventListener('pointerdown', closeOutside);
     document.addEventListener('astro:before-swap', () => document.removeEventListener('pointerdown', closeOutside), { once: true });
     const brightness = controls.querySelector<HTMLInputElement>('[data-brightness]')!;
-    const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-    const root = document.documentElement;
     const glassToggle = controls.querySelector<HTMLInputElement>('[data-glass-toggle]')!;
     const rainToggle = controls.querySelector<HTMLInputElement>('[data-rain-toggle]')!;
     const rainListening = controls.querySelector<HTMLInputElement>('[data-rain-listening]')!;
@@ -68,7 +60,7 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
     const mobile = window.matchMedia('(max-width: 767px)');
     const defaults = {
       get image() { return (mobile.matches && background!.dataset.defaultMobileImage) || background!.dataset.defaultImage || ''; },
-      brightness: Number(background.dataset.defaultBrightness || DARK_PRESET),
+      brightness: Number(background.dataset.defaultBrightness || .65),
     };
     const safeImage = (value: unknown): string => {
       if (typeof value !== 'string' || !value.trim()) return '';
@@ -77,7 +69,7 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
         return url.protocol === 'https:' || (url.protocol === 'http:' && url.origin === location.origin) ? url.href : '';
       } catch { return ''; }
     };
-    const saved = load<{ image?: string; rainEnabled?: boolean; glassEnabled?: boolean } | null>('site.appearance', null);
+    const saved = load<{ image?: string; brightness?: number; rainEnabled?: boolean; glassEnabled?: boolean } | null>('site.appearance', null);
     // Older preferences also stored the default image when only brightness/rain changed.
     // Let those browsers follow the new device defaults, preserving custom images.
     const savedImage = safeImage(saved?.image);
@@ -86,35 +78,22 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
     ].some((image) => safeImage(image) === savedImage) ? savedImage : '';
     let state = {
       image: imageOverride || safeImage(defaults.image),
-      brightness: Number(root.style.getPropertyValue('--background-brightness')) || defaults.brightness,
+      brightness: Math.max(.1, Math.min(1, Number.isFinite(saved?.brightness) ? saved!.brightness! : defaults.brightness)),
       rainEnabled: saved?.rainEnabled ?? true,
       glassEnabled: saved?.glassEnabled ?? saved?.rainEnabled ?? true,
     };
-    function applyBrightness() {
-      const theme = brightnessTheme(state.brightness);
-      root.style.setProperty('--background-brightness', String(state.brightness));
-      root.dataset.theme = theme;
-      themeToggle?.setAttribute('aria-pressed', String(theme === 'light'));
-      brightness.value = String(Math.round(state.brightness * 100));
-      output.value = `${brightness.value}%`;
-    }
-    function setBrightness(value: number) {
-      state.brightness = value;
-      applyBrightness();
-      save('site.appearance', state);
-    }
     function apply(persist = true) {
       background!.style.backgroundImage = `url(${JSON.stringify(state.image)})`;
       const configuredBlur = background!.dataset.defaultBlur || '0px';
       const staticGlass = state.glassEnabled && !state.rainEnabled;
       // A still background needs no animation loop when only glass is enabled.
       const backgroundBlur = state.glassEnabled ? (staticGlass ? `max(8px, ${configuredBlur})` : configuredBlur) : '0px';
-      background!.style.filter = `blur(${backgroundBlur}) brightness(var(--background-brightness))`;
+      background!.style.filter = `blur(${backgroundBlur}) brightness(${state.brightness})`;
       background!.style.scale = '1';
       const rain = document.querySelector<HTMLElement>('[data-rain-effect]');
       if (rain) {
         rain.dataset.backgroundResolved = 'true';
-        rain.style.filter = `blur(${state.glassEnabled ? configuredBlur : '0px'}) brightness(var(--background-brightness))`;
+        rain.style.filter = `blur(${state.glassEnabled ? background!.dataset.defaultBlur || '0px' : '0px'}) brightness(${state.brightness})`;
         if (safeImage(rain.dataset.backgroundImage) !== state.image || rain.hasAttribute('data-rain-enabled') !== state.rainEnabled || rain.hasAttribute('data-drops-enabled') !== state.rainEnabled || rain.hasAttribute('data-glass-enabled') !== state.glassEnabled) {
           rain.dataset.backgroundImage = state.image;
           rain.toggleAttribute('data-rain-enabled', state.rainEnabled);
@@ -124,9 +103,10 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
           document.dispatchEvent(new Event('atlas:background-change'));
         }
       }
-      applyBrightness();
+      brightness.value = String(Math.round(state.brightness * 100));
       rainToggle.checked = state.rainEnabled;
       glassToggle.checked = state.glassEnabled;
+      output.value = `${brightness.value}%`;
       if (persist) save('site.appearance', state);
     }
     urlInput.value = imageOverride || defaults.image;
@@ -164,10 +144,9 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
         message.textContent = '雨声音频暂时无法播放，请检查网络后重试。';
       }
     });
-    brightness.addEventListener('input', () => setBrightness(brightness.valueAsNumber / 100));
-    themeToggle?.addEventListener('click', () => {
-      const darkBrightness = brightnessTheme(defaults.brightness) === 'dark' ? defaults.brightness : DARK_PRESET;
-      setBrightness(brightnessTheme(state.brightness) === 'light' ? darkBrightness : MAX_BRIGHTNESS);
+    brightness.addEventListener('input', () => {
+      state.brightness = Number(brightness.value) / 100;
+      apply();
     });
     controls.querySelector('[data-apply-background]')!.addEventListener('click', async () => {
       const image = safeImage(urlInput.value);
@@ -187,7 +166,6 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
       setRainVolume(.4);
       save('site.rain-volume', .4);
       save('site.appearance', null);
-      try { localStorage.removeItem('atlas.theme'); } catch { /* Storage is optional. */ }
       imageOverride = '';
       state = { image: safeImage(defaults.image), brightness: defaults.brightness, rainEnabled: true, glassEnabled: true };
       urlInput.value = defaults.image;
@@ -196,25 +174,24 @@ import { LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/backgrou
     });
   }
   mountAppearance();
-  document.addEventListener('astro:after-swap', mountAppearance);
+  document.addEventListener('astro:page-load', mountAppearance);
 </script>
 
 <style>
   .appearance-controls { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 60; font-size: .8rem; }
-  summary { list-style: none; display: flex; gap: .4rem; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1rem; border: 1px solid color-mix(in srgb, var(--color-ink) 18.8%, transparent); border-radius: 2rem; background: color-mix(in srgb, var(--color-control) 85.1%, transparent); color: var(--color-strong); cursor: pointer; backdrop-filter: blur(20px); }
+  summary { list-style: none; display: flex; gap: .4rem; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1rem; border: 1px solid #ffffff30; border-radius: 2rem; background: #18181bd9; color: #e4e4e7; cursor: pointer; backdrop-filter: blur(20px); }
   summary::-webkit-details-marker { display: none; }
-  summary:hover { border-color: color-mix(in srgb, var(--color-ink) 43.9%, transparent); }
-  .appearance-panel { position: absolute; bottom: 3.5rem; right: 0; width: min(20rem, calc(100vw - 2.5rem)); max-height: calc(100dvh - 7rem); overflow-y: auto; padding: 1.25rem; border: 1px solid color-mix(in srgb, var(--color-ink) 14.5%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--color-popover) 96.1%, transparent); backdrop-filter: blur(24px); box-shadow: 0 20px 60px #0008; }
-  .appearance-title { color: var(--color-ink); font-size: 1rem; margin-bottom: 1.25rem; }
-  label { display: flex; justify-content: space-between; color: var(--color-body); margin-top: 1rem; margin-bottom: .65rem; }
-  #brightness-hint { margin-top: .35rem; color: var(--color-muted); font-size: .75rem; }
-  input { width: 100%; accent-color: var(--color-ink); }
+  summary:hover { border-color: #ffffff70; }
+  .appearance-panel { position: absolute; bottom: 3.5rem; right: 0; width: min(20rem, calc(100vw - 2.5rem)); max-height: calc(100dvh - 7rem); overflow-y: auto; padding: 1.25rem; border: 1px solid #ffffff25; border-radius: 1rem; background: #151517f5; backdrop-filter: blur(24px); box-shadow: 0 20px 60px #0008; }
+  .appearance-title { color: #fafafa; font-size: 1rem; margin-bottom: 1.25rem; }
+  label { display: flex; justify-content: space-between; color: #d4d4d8; margin-top: 1rem; margin-bottom: .65rem; }
+  input { width: 100%; accent-color: white; }
   .rain-toggle { align-items: center; min-height: 32px; }
   input[type=checkbox] { width: 1.1rem; height: 1.1rem; }
-  input[type=url] { border: 1px solid color-mix(in srgb, var(--color-ink) 14.5%, transparent); padding: .65rem; border-radius: .5rem; background: color-mix(in srgb, var(--color-ink) 3.1%, transparent); color: var(--color-ink); font-size: .8rem; }
+  input[type=url] { border: 1px solid #ffffff25; padding: .65rem; border-radius: .5rem; background: #ffffff08; color: white; font-size: .8rem; }
   .appearance-actions { display: flex; gap: .6rem; margin-top: .75rem; }
-  button { padding: .55rem .7rem; border: 1px solid color-mix(in srgb, var(--color-ink) 18.8%, transparent); border-radius: .5rem; cursor: pointer; color: var(--color-strong); }
-  button:hover { background: color-mix(in srgb, var(--color-ink) 7.1%, transparent); }
-  p[data-appearance-message] { line-height: 1.7; margin-top: 1rem; color: var(--color-muted); font-size: .75rem; }
-  a { display: inline-block; color: var(--color-body); margin-top: 1rem; }
+  button { padding: .55rem .7rem; border: 1px solid #ffffff30; border-radius: .5rem; cursor: pointer; color: #e4e4e7; }
+  button:hover { background: #ffffff12; }
+  p[data-appearance-message] { line-height: 1.7; margin-top: 1rem; color: #a1a1aa; font-size: .75rem; }
+  a { display: inline-block; color: #d4d4d8; margin-top: 1rem; }
 </style>

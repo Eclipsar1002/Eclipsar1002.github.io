@@ -12,13 +12,13 @@ function previewUrl(file: string) {
 }
 ---
 
-{attachments.length > 0 && <section class="mt-8 rounded-lg border border-ink/15 bg-ink/5 p-5" aria-label="PDF 附件">
-  <h2 class="text-lg font-medium text-ink">PDF 附件</h2>
+{attachments.length > 0 && <section class="mt-8 rounded-lg border border-white/15 bg-white/5 p-5" aria-label="PDF 附件">
+  <h2 class="text-lg font-medium text-white">PDF 附件</h2>
   <ul class="mt-4 space-y-4">
     {attachments.map(({ name, file }, index) => <li class="pdf-attachment">
       <div class="pdf-attachment-heading">
-        <span class="break-words text-body">{name || 'PDF 附件'}</span>
-        <span class="flex gap-4 text-sm text-ink">
+        <span class="break-words text-zinc-300">{name || 'PDF 附件'}</span>
+        <span class="flex gap-4 text-sm text-white">
           <a href={file} target="_blank" rel="noopener noreferrer" data-astro-reload>打开 PDF ↗</a>
           <a href={file} download data-astro-reload>下载</a>
         </span>
@@ -35,8 +35,8 @@ function previewUrl(file: string) {
   .pdf-attachment { min-width: 0; }
   .pdf-attachment-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
   .pdf-preview { margin-top: .75rem; }
-  .pdf-preview summary { width: fit-content; color: var(--color-body); cursor: pointer; font-size: .8rem; }
-  .pdf-preview summary:hover { color: var(--color-ink); }
-  .pdf-preview iframe { display: block; width: 100%; height: min(82svh, 960px); min-height: 560px; margin-top: .75rem; border: 1px solid color-mix(in srgb, var(--color-ink) 12.5%, transparent); border-radius: .375rem; background: rgb(255 255 255); }
+  .pdf-preview summary { width: fit-content; color: #d4d4d8; cursor: pointer; font-size: .8rem; }
+  .pdf-preview summary:hover { color: white; }
+  .pdf-preview iframe { display: block; width: 100%; height: min(82svh, 960px); min-height: 560px; margin-top: .75rem; border: 1px solid #ffffff20; border-radius: .375rem; background: #fff; }
   @media (max-width: 640px) { .pdf-preview iframe { height: 80svh; min-height: 460px; } }
 </style>

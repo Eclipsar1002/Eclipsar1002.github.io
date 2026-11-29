@@ -77,21 +77,21 @@ const days = entries.map(entry => formatter.format(entry.data.pubDate));
 </script>
 
 <style>
-  .moment-calendar { max-width: 27rem; margin: 0 0 2.5rem auto; padding: 1.25rem; border: 1px solid color-mix(in srgb, var(--color-ink) 12.5%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--color-panel) 40%, transparent); backdrop-filter: blur(14px); font-size: .8rem; }
+  .moment-calendar { max-width: 27rem; margin: 0 0 2.5rem auto; padding: 1.25rem; border: 1px solid #ffffff20; border-radius: 1rem; background: #11111366; backdrop-filter: blur(14px); font-size: .8rem; }
   .calendar-top,.month-controls,.calendar-bottom { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-  .calendar-label { color: var(--color-strong); }
-  .month-controls { color: var(--color-body); }
+  .calendar-label { color: #e4e4e7; }
+  .month-controls { color: #d4d4d8; }
   button { cursor: pointer; }
   .month-controls button { width: 2rem; height: 2rem; border-radius: .5rem; font-size: 1.2rem; }
   .weekdays,.calendar-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center; gap: .35rem; }
-  .weekdays { margin: .8rem 0 .5rem; color: var(--color-subtle); }
-  .calendar-days :global(button) { min-height: 2.4rem; border: 1px solid transparent; border-radius: .5rem; color: var(--color-subtle); }
-  .calendar-days :global(button.has-moments) { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 6.3%, transparent); font-weight: 600; box-shadow: inset 0 -2px color-mix(in srgb, var(--color-ink) 27.1%, transparent); }
-  .calendar-days :global(button.is-today) { border-color: color-mix(in srgb, var(--color-ink) 18.8%, transparent); }
-  .calendar-days :global(button[aria-pressed=true]) { background: color-mix(in srgb, var(--color-ink) 14.5%, transparent); border-color: color-mix(in srgb, var(--color-ink) 50.2%, transparent); color: var(--color-ink); }
-  .calendar-days :global(button:hover),.month-controls button:hover { background: color-mix(in srgb, var(--color-ink) 7.1%, transparent); color: var(--color-ink); }
-  .calendar-bottom { margin-top: 1rem; color: var(--color-muted); font-size: .75rem; }
-  .calendar-bottom button { color: var(--color-body); text-decoration: underline; text-underline-offset: .2rem; }
-  :global(.calendar-empty) { margin-bottom: 2rem; padding: 2rem 1rem; border: 1px dashed color-mix(in srgb, var(--color-ink) 14.5%, transparent); border-radius: 1rem; text-align: center; color: var(--color-muted); }
+  .weekdays { margin: .8rem 0 .5rem; color: #71717a; }
+  .calendar-days :global(button) { min-height: 2.4rem; border: 1px solid transparent; border-radius: .5rem; color: #71717a; }
+  .calendar-days :global(button.has-moments) { color: #fafafa; background: #ffffff10; font-weight: 600; box-shadow: inset 0 -2px #ffffff45; }
+  .calendar-days :global(button.is-today) { border-color: #ffffff30; }
+  .calendar-days :global(button[aria-pressed=true]) { background: #ffffff25; border-color: #ffffff80; color: white; }
+  .calendar-days :global(button:hover),.month-controls button:hover { background: #ffffff12; color: white; }
+  .calendar-bottom { margin-top: 1rem; color: #a1a1aa; font-size: .75rem; }
+  .calendar-bottom button { color: #d4d4d8; text-decoration: underline; text-underline-offset: .2rem; }
+  :global(.calendar-empty) { margin-bottom: 2rem; padding: 2rem 1rem; border: 1px dashed #ffffff25; border-radius: 1rem; text-align: center; color: #a1a1aa; }
   @media(max-width: 480px) { .moment-calendar { max-width: none; } }
 </style>
