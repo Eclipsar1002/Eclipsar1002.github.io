@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts } from '../utils/blog';
 import BlogList from '../components/BlogList.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 
@@ -15,9 +15,7 @@ interface Props {
 }
 
 const { description, kicker, labels, title } = Astro.props;
-const posts = (await getCollection('blog'))
-	.filter((post) => !post.data.draft)
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = await getPublishedBlogPosts();
 ---
 
 <section class="mx-auto max-w-5xl px-5 py-20 md:py-28">

@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
+import BlogPostNavigation from '../../components/BlogPostNavigation.astro';
+import { getBlogPostPaths } from '../../utils/blog';
 import MarkdownLayout from '../../layouts/MarkdownLayout.astro';
 import { getBacklinks } from '../../utils/knowledge';
 import { getEntryDescription, getEntryTitle } from '../../utils/content';
@@ -8,16 +10,11 @@ import { getReadingStats } from '../../utils/reading-stats';
 
 export const prerender = true;
 
-export async function getStaticPaths() {
-	const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
-
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: { post },
-	}));
+export function getStaticPaths() {
+	return getBlogPostPaths('zh');
 }
 
-const { post } = Astro.props;
+const { post, previous, next } = Astro.props;
 const allPosts = await getCollection('blog');
 const backlinks = getBacklinks(post.id, allPosts);
 const { Content } = await render(post);
@@ -37,4 +34,5 @@ const heroTransitionName = `blog-title-${cleanSlug.replace(/[^a-zA-Z0-9_-]/g, '-
 	heroTransitionName={heroTransitionName}
 >
 	<Content />
+	<BlogPostNavigation slot="article-footer" locale="zh" previous={previous} next={next} />
 </MarkdownLayout>

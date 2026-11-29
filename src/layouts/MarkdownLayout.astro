@@ -80,6 +80,7 @@ const formattedDate = date?.toLocaleDateString('zh-CN', {
 				</div>
 			</section>
 		)}
+		<slot name="article-footer" />
 	</article>
 	<script define:vars={{ imageAssets }}>
 		const imageAssetMap = new Map(imageAssets.map((asset) => [asset.name.toLowerCase(), asset.url]));
