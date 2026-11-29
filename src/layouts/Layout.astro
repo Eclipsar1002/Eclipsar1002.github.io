@@ -4,6 +4,7 @@ import Footer from '../components/Footer.astro';
 import { ClientRouter, fade } from 'astro:transitions';
 import { getLocaleFromUrl, getSiteConfig, locales, localizePath } from '../config/site';
 import '../styles/global.css';
+import { brightnessTheme, LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS } from '../lib/background-brightness';
 import RainEffect from '../components/RainEffect.astro';
 import AppearanceControls from '../components/AppearanceControls.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
@@ -19,17 +20,18 @@ const { title = siteConfig.name, description = siteConfig.description } = Astro.
 const pageTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
 const currentPath = (Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/').replace(/-en(?=\/?$)/, '');
 const background = siteConfig.background;
+const defaultBrightness = Math.min(MAX_BRIGHTNESS, Math.max(MIN_BRIGHTNESS, Math.round(background.brightness * 100) / 100));
 const backgroundImageStyle = [
 	`--desktop-background: url("${background.image}")`,
 	`--mobile-background: url("${background.mobileImage || background.image}")`,
-	`filter: blur(${background.blur}) brightness(${background.brightness})`,
+	`filter: blur(${background.blur}) brightness(var(--background-brightness))`,
 	`opacity: ${background.opacity}`,
 	`transform: scale(${background.scale})`,
 ].join('; ');
 ---
 
 <!doctype html>
-<html lang={locales[locale].lang} data-theme="dark">
+<html lang={locales[locale].lang} data-theme={brightnessTheme(defaultBrightness)} style={`--background-brightness: ${defaultBrightness}`}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,11 +44,20 @@ const backgroundImageStyle = [
 		<meta property="og:type" content="website" />
 		<link rel="alternate" hreflang="zh-CN" href={localizePath('zh', currentPath)} />
 		<link rel="alternate" hreflang="en" href={localizePath('en', currentPath)} />
-		<script is:inline>
+		<script define:vars={{ defaultBrightness, LIGHT_THRESHOLD, MAX_BRIGHTNESS, MIN_BRIGHTNESS }}>
 			try {
-				if (localStorage.getItem('atlas.theme') === 'light') document.documentElement.dataset.theme = 'light';
+				const saved = JSON.parse(localStorage.getItem('site.appearance') || 'null');
+				let brightness = defaultBrightness;
+				if (Number.isFinite(saved?.brightness)) {
+					brightness = Math.max(MIN_BRIGHTNESS, Math.min(MAX_BRIGHTNESS, Math.round(saved.brightness * 100) / 100));
+				} else if (localStorage.getItem('atlas.theme') === 'light') {
+					brightness = MAX_BRIGHTNESS;
+				}
+				const root = document.documentElement;
+				root.style.setProperty('--background-brightness', String(brightness));
+				root.dataset.theme = brightness >= LIGHT_THRESHOLD ? 'light' : 'dark';
 			} catch {
-				// The default theme still works when browser storage is unavailable.
+				// The server-rendered brightness is the fallback when storage is unavailable.
 			}
 		</script>
 		<ClientRouter />
@@ -54,9 +65,8 @@ const backgroundImageStyle = [
 	</head>
 	<body class="min-h-screen bg-canvas text-ink antialiased">
 		<div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" transition:persist="site-background" transition:name="site-background" transition:animate="none">
-			<div data-site-background data-default-image={background.image} data-default-mobile-image={background.mobileImage} data-default-brightness={background.brightness} data-default-blur={background.blur} class="absolute inset-0 bg-cover bg-center bg-no-repeat" style={backgroundImageStyle}></div>
+			<div data-site-background data-default-image={background.image} data-default-mobile-image={background.mobileImage} data-default-brightness={defaultBrightness} data-default-blur={background.blur} class="absolute inset-0 bg-cover bg-center bg-no-repeat" style={backgroundImageStyle}></div>
 			<RainEffect />
-			<div class="site-background-veil absolute inset-0" aria-hidden="true"></div>
 		</div>
 		<Header />
 		<AppearanceControls />
@@ -81,25 +91,6 @@ const backgroundImageStyle = [
     return isSectionList(event.from) && isSectionList(event.to) &&
       event.from.pathname.replace(/\/$/, '') !== event.to.pathname.replace(/\/$/, '');
   }
-
-  function syncThemeToggle() {
-    const button = document.querySelector('[data-theme-toggle]');
-    button?.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'light'));
-  }
-
-  syncThemeToggle();
-  document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
-    const root = document.documentElement;
-    const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    root.dataset.theme = theme;
-    syncThemeToggle();
-    try {
-      localStorage.setItem('atlas.theme', theme);
-    } catch {
-      // The toggle still works for this visit.
-    }
-  });
 
   let returningTitle = '';
   let sharedTitleStyle = '';
@@ -129,7 +120,10 @@ const backgroundImageStyle = [
     }
   });
   document.addEventListener('astro:before-swap', event => {
-    event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme ?? 'dark';
+    const root = document.documentElement;
+    const nextRoot = event.newDocument.documentElement;
+    nextRoot.dataset.theme = root.dataset.theme ?? 'dark';
+    nextRoot.style.setProperty('--background-brightness', root.style.getPropertyValue('--background-brightness'));
     event.newDocument.documentElement.toggleAttribute('data-entry-title-slide', useSectionSlide(event));
     if (sharedTitleStyle) {
       const style = event.newDocument.createElement('style');
@@ -138,7 +132,6 @@ const backgroundImageStyle = [
     }
   });
   document.addEventListener('astro:after-swap', () => {
-    syncThemeToggle();
     if (!returningTitle) return;
     const title = [...document.querySelectorAll<HTMLElement>('.entry-transition-title')]
       .find(element => getComputedStyle(element).viewTransitionName === returningTitle);
@@ -154,9 +147,6 @@ const backgroundImageStyle = [
 </script>
 
 <style>
-  :global(html[data-theme='light']) .site-background-veil {
-    background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
-  }
   [data-site-background] { background-image: var(--desktop-background); }
   @media (max-width: 767px) {
     [data-site-background] { background-image: var(--mobile-background); }

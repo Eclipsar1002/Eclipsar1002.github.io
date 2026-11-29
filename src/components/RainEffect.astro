@@ -19,7 +19,7 @@ const dimOverlay = siteConfig.background.overlay;
 	data-glass-enabled
 	data-background-image={backgroundImage}
 	data-mobile-background-image={siteConfig.background.mobileImage}
-	style={`filter: blur(${siteConfig.background.blur}) brightness(${siteConfig.background.brightness})`}
+	style={`filter: blur(${siteConfig.background.blur}) brightness(var(--background-brightness))`}
 >
 	<canvas class="rain-canvas" data-rain-canvas></canvas>
 

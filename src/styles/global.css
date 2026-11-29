@@ -23,19 +23,19 @@
 
 html[data-theme='light'] {
 	color-scheme: light;
-	--color-canvas: #f7f5f0;
-	--color-ink: #1f252c;
-	--color-strong: #343c46;
-	--color-body: #3f4852;
-	--color-muted: #4b5561;
-	--color-subtle: #555f6a;
-	--color-faint: #606975;
-	--color-panel: #eae7e0;
-	--color-code: #f1eee8;
-	--color-line: #c9c7c0;
-	--color-control: #f8f5ee;
-	--color-control-hover: #eeebe3;
-	--color-popover: #fffdf7;
+	--color-canvas: #eee;
+	--color-ink: #111;
+	--color-strong: #171717;
+	--color-body: #222;
+	--color-muted: #292929;
+	--color-subtle: #383838;
+	--color-faint: #454545;
+	--color-panel: #e5e5e7;
+	--color-code: #efeff0;
+	--color-line: #c7c7c9;
+	--color-control: #f0f0f2;
+	--color-control-hover: #e7e7e9;
+	--color-popover: #fafafa;
 	--color-tag: #1d4c80;
 	--color-accent: #2963a1;
 	--color-error: #9c2424;
@@ -50,6 +50,15 @@ html {
 
 body {
 	margin: 0;
+}
+
+/* Keep text readable over the wallpaper's shadows without covering the image. */
+html[data-theme='light'] :is(.site-header, main, footer) {
+	text-shadow: 0 0 2px #fffe, 0 0 5px #fffe;
+}
+
+html[data-theme='light'] .text-canvas {
+	text-shadow: none;
 }
 
 ::view-transition-old(page-content),
