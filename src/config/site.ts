@@ -26,16 +26,6 @@ const shared = {
 		brightness: appearance.brightness,
 		scale: 1,
 		overlay: "radial-gradient(circle at top left, rgba(255,255,255,0.12), transparent 30%), linear-gradient(180deg, rgba(5,5,5,0.55) 0%, rgba(0,0,0,0.65) 55%, rgba(9,9,9,0.95) 100%)",
-		rain: {
-			enabled: true,
-			mode: "falling",
-			density: 0.7,
-			speed: 1,
-			dropColor: "rgba(210, 230, 255, 0.5)",
-			rippleColor: "rgba(210, 230, 255, 0.34)",
-			maxDrops: 170,
-			maxRipples: 48,
-		},
 	},
 	socials: [
 		{ label: "GitHub", href: "https://github.com/Eclipsar1002", icon: "GH" },
@@ -88,7 +78,7 @@ const siteConfigs = {
 		},
 		home: {
 			eyebrowNote: "愿我们都有鲜衣怒马的少年意气，愿我们在任何时候都无愧于心。",
-			headline: "把上课、折腾和突然冒出的想法都放在这里。",
+			headline: "你好",
 			intro: `关于这个博客，我更愿意看作是我成长经历的一个记录。
 			作为一名社恐人士，我希望有一个地方可以安放自己的内心思考，偶尔的焦虑，写下的长文，以及乱七八糟的飞书文档和网盘文件，因此便有了该博客。
 			“总言而之，感谢您的偶然到访”

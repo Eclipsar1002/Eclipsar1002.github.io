@@ -38,7 +38,7 @@ for (const item of entries) {
                 <time datetime={entry.data.pubDate.toISOString()}>{timeFormat.format(entry.data.pubDate)}</time>
               </a>
             </div>
-            <div class="moment-card">
+            <div class="moment-card" data-glass-light>
               {entry.data.title && <h3 class="entry-transition-title" transition:name={momentTransitionName(entry.id)}><a href={momentUrl(entry.id)}>{entry.data.title}</a></h3>}
               <div class="moment-body" id={`body-${entry.id}`} data-moment-body>
                 <div class="prose-content"><Content /></div>

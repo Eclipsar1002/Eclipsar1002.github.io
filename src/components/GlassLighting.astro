@@ -1,0 +1,67 @@
+<style is:global>
+  [data-glass-light] { position: relative; isolation: isolate; }
+  [data-glass-light]::before, [data-glass-light]::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    border-radius: inherit; pointer-events: none;
+    opacity: var(--glass-active, 0); transition: opacity 450ms ease;
+  }
+  [data-glass-light]::before {
+    background: radial-gradient(280px circle at var(--glass-x, 50%) var(--glass-y, 35%), rgb(222 242 250 / 9%), transparent 72%);
+  }
+  [data-glass-light]::after {
+    padding: 1px;
+    background: radial-gradient(220px circle at var(--glass-x, 50%) var(--glass-y, 35%), rgb(224 245 250 / 42%), transparent 75%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  [data-glass-light]:has(:focus-visible) { --glass-active: .65; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-glass-light]::before, [data-glass-light]::after { transition: none; }
+  }
+</style>
+<script>
+  let cleanupLighting: (() => void) | undefined;
+  function mountGlassLighting() {
+    cleanupLighting?.();
+    const events = new AbortController();
+    const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-glass-light]')];
+    let frame = 0;
+    let pending: { card: HTMLElement; x: number; y: number } | undefined;
+    const reset = (card: HTMLElement) => {
+      card.style.removeProperty('--glass-active');
+      if (pending?.card === card) pending = undefined;
+    };
+    for (const card of cards) {
+      card.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' || !finePointer.matches || reduced.matches) return;
+        pending = { card, x: event.clientX, y: event.clientY };
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          if (!pending) return;
+          const { card, x, y } = pending;
+          pending = undefined;
+          const bounds = card.getBoundingClientRect();
+          card.style.setProperty('--glass-x', `${x - bounds.left}px`);
+          card.style.setProperty('--glass-y', `${y - bounds.top}px`);
+          card.style.setProperty('--glass-active', '1');
+        });
+      }, { signal: events.signal });
+      card.addEventListener('pointerleave', () => reset(card), { signal: events.signal });
+      card.addEventListener('pointercancel', () => reset(card), { signal: events.signal });
+    }
+    const clear = () => { for (const card of cards) reset(card); };
+    finePointer.addEventListener('change', clear, { signal: events.signal });
+    reduced.addEventListener('change', clear, { signal: events.signal });
+    document.addEventListener('visibilitychange', clear, { signal: events.signal });
+    // A page can scroll under a stationary pointer; wait for fresh coordinates.
+    document.addEventListener('scroll', clear, { passive: true, capture: true, signal: events.signal });
+    cleanupLighting = () => { cancelAnimationFrame(frame); pending = undefined; events.abort(); clear(); };
+  }
+  mountGlassLighting();
+  document.addEventListener('astro:page-load', mountGlassLighting);
+  document.addEventListener('astro:before-swap', () => cleanupLighting?.());
+</script>

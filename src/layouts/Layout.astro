@@ -4,9 +4,9 @@ import Footer from '../components/Footer.astro';
 import { ClientRouter, fade } from 'astro:transitions';
 import { getLocaleFromUrl, getSiteConfig, locales, localizePath } from '../config/site';
 import '../styles/global.css';
-import RainEffect from '../components/RainEffect.astro';
 import AppearanceControls from '../components/AppearanceControls.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
+import GlassLighting from '../components/GlassLighting.astro';
 interface Props {
 	title?: string;
 	description?: string;
@@ -22,7 +22,7 @@ const background = siteConfig.background;
 const backgroundImageStyle = [
 	`--desktop-background: url("${background.image}")`,
 	`--mobile-background: url("${background.mobileImage || background.image}")`,
-	`filter: blur(${background.blur}) brightness(${background.brightness})`,
+	`filter: blur(max(8px, ${background.blur})) brightness(${background.brightness})`,
 	`opacity: ${background.opacity}`,
 	`transform: scale(${background.scale})`,
 ].join('; ');
@@ -48,13 +48,11 @@ const backgroundImageStyle = [
 	<body class="min-h-screen bg-black text-white antialiased">
 		<div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" transition:persist="site-background" transition:name="site-background" transition:animate="none">
 			<div data-site-background data-default-image={background.image} data-default-mobile-image={background.mobileImage} data-default-brightness={background.brightness} data-default-blur={background.blur} class="absolute inset-0 bg-cover bg-center bg-no-repeat" style={backgroundImageStyle}></div>
-
-
-			<RainEffect />
 		</div>
 		<Header />
 		<AppearanceControls />
 		<ImageLightbox />
+		<GlassLighting />
 		<main class="relative z-10" transition:name="page-content" transition:animate={fade({ duration: '220ms' })}>
 			<slot />
 		</main>

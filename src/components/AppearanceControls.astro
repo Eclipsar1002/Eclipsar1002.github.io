@@ -5,7 +5,6 @@
     <label for="background-brightness">背景明暗 <output data-brightness-value></output></label>
     <input id="background-brightness" data-brightness type="range" min="10" max="100" step="1" />
     <label class="rain-toggle" for="background-glass">背景毛玻璃 <input id="background-glass" data-glass-toggle type="checkbox" /></label>
-    <label class="rain-toggle" for="background-rain">背景雨滴 <input id="background-rain" data-rain-toggle type="checkbox" /></label>
     <label class="rain-toggle" for="rain-listening">听雨模式 <input id="rain-listening" data-rain-listening type="checkbox" /></label>
     <label for="rain-volume">雨声音量 <output data-rain-volume-value></output></label>
     <input id="rain-volume" data-rain-volume type="range" min="0" max="100" step="1" aria-label="雨声音量" />
@@ -36,7 +35,6 @@
     document.addEventListener('astro:before-swap', () => document.removeEventListener('pointerdown', closeOutside), { once: true });
     const brightness = controls.querySelector<HTMLInputElement>('[data-brightness]')!;
     const glassToggle = controls.querySelector<HTMLInputElement>('[data-glass-toggle]')!;
-    const rainToggle = controls.querySelector<HTMLInputElement>('[data-rain-toggle]')!;
     const rainListening = controls.querySelector<HTMLInputElement>('[data-rain-listening]')!;
     const rainVolume = controls.querySelector<HTMLInputElement>('[data-rain-volume]')!;
     const rainVolumeValue = controls.querySelector<HTMLOutputElement>('[data-rain-volume-value]')!;
@@ -61,6 +59,7 @@
     const defaults = {
       get image() { return (mobile.matches && background!.dataset.defaultMobileImage) || background!.dataset.defaultImage || ''; },
       brightness: Number(background.dataset.defaultBrightness || .65),
+      glassEnabled: true,
     };
     const safeImage = (value: unknown): string => {
       if (typeof value !== 'string' || !value.trim()) return '';
@@ -69,8 +68,8 @@
         return url.protocol === 'https:' || (url.protocol === 'http:' && url.origin === location.origin) ? url.href : '';
       } catch { return ''; }
     };
-    const saved = load<{ image?: string; brightness?: number; rainEnabled?: boolean; glassEnabled?: boolean } | null>('site.appearance', null);
-    // Older preferences also stored the default image when only brightness/rain changed.
+    const saved = load<{ image?: string; brightness?: number; glassEnabled?: boolean } | null>('site.appearance', null);
+    // Older preferences also stored the default image when only brightness changed.
     // Let those browsers follow the new device defaults, preserving custom images.
     const savedImage = safeImage(saved?.image);
     let imageOverride = savedImage && ![
@@ -79,32 +78,15 @@
     let state = {
       image: imageOverride || safeImage(defaults.image),
       brightness: Math.max(.1, Math.min(1, Number.isFinite(saved?.brightness) ? saved!.brightness! : defaults.brightness)),
-      rainEnabled: saved?.rainEnabled ?? true,
-      glassEnabled: saved?.glassEnabled ?? saved?.rainEnabled ?? true,
+      glassEnabled: saved?.glassEnabled ?? defaults.glassEnabled,
     };
     function apply(persist = true) {
       background!.style.backgroundImage = `url(${JSON.stringify(state.image)})`;
       const configuredBlur = background!.dataset.defaultBlur || '0px';
-      const staticGlass = state.glassEnabled && !state.rainEnabled;
-      // A still background needs no animation loop when only glass is enabled.
-      const backgroundBlur = state.glassEnabled ? (staticGlass ? `max(8px, ${configuredBlur})` : configuredBlur) : '0px';
+      const backgroundBlur = state.glassEnabled ? `max(8px, ${configuredBlur})` : '0px';
       background!.style.filter = `blur(${backgroundBlur}) brightness(${state.brightness})`;
       background!.style.scale = '1';
-      const rain = document.querySelector<HTMLElement>('[data-rain-effect]');
-      if (rain) {
-        rain.dataset.backgroundResolved = 'true';
-        rain.style.filter = `blur(${state.glassEnabled ? background!.dataset.defaultBlur || '0px' : '0px'}) brightness(${state.brightness})`;
-        if (safeImage(rain.dataset.backgroundImage) !== state.image || rain.hasAttribute('data-rain-enabled') !== state.rainEnabled || rain.hasAttribute('data-drops-enabled') !== state.rainEnabled || rain.hasAttribute('data-glass-enabled') !== state.glassEnabled) {
-          rain.dataset.backgroundImage = state.image;
-          rain.toggleAttribute('data-rain-enabled', state.rainEnabled);
-          rain.toggleAttribute('data-drops-enabled', state.rainEnabled);
-          rain.toggleAttribute('data-glass-enabled', state.glassEnabled);
-          rain.hidden = !state.rainEnabled;
-          document.dispatchEvent(new Event('atlas:background-change'));
-        }
-      }
       brightness.value = String(Math.round(state.brightness * 100));
-      rainToggle.checked = state.rainEnabled;
       glassToggle.checked = state.glassEnabled;
       output.value = `${brightness.value}%`;
       if (persist) save('site.appearance', state);
@@ -124,20 +106,11 @@
       apply();
       message.textContent = state.glassEnabled ? '背景毛玻璃已开启。' : '背景毛玻璃已关闭。';
     });
-    rainToggle.addEventListener('change', () => {
-      state.rainEnabled = rainToggle.checked;
-      apply();
-      message.textContent = state.rainEnabled ? '雨滴已开启。' : '雨滴已关闭。';
-    });
     rainListening.addEventListener('change', async () => {
       const next = rainListening.checked;
       try {
         await setRainAudio(next);
         if (!controls.isConnected) return;
-        if (next && rainAudioState().enabled) {
-          state.rainEnabled = true;
-          apply();
-        }
         message.textContent = rainAudioState().enabled ? '循环雨声已开启，主页音乐播放器保持不变。' : '听雨模式已关闭。';
       } catch {
         syncRainAudio();
@@ -167,7 +140,7 @@
       save('site.rain-volume', .4);
       save('site.appearance', null);
       imageOverride = '';
-      state = { image: safeImage(defaults.image), brightness: defaults.brightness, rainEnabled: true, glassEnabled: true };
+      state = { image: safeImage(defaults.image), brightness: defaults.brightness, glassEnabled: defaults.glassEnabled };
       urlInput.value = defaults.image;
       apply(false);
       message.textContent = '已恢复网站默认背景和明暗。';
