@@ -26,6 +26,16 @@ const shared = {
 		brightness: appearance.brightness,
 		scale: 1,
 		overlay: "radial-gradient(circle at top left, rgba(255,255,255,0.12), transparent 30%), linear-gradient(180deg, rgba(5,5,5,0.55) 0%, rgba(0,0,0,0.65) 55%, rgba(9,9,9,0.95) 100%)",
+		rain: {
+			enabled: true,
+			mode: "falling",
+			density: 0.7,
+			speed: 1,
+			dropColor: "rgba(210, 230, 255, 0.5)",
+			rippleColor: "rgba(210, 230, 255, 0.34)",
+			maxDrops: 170,
+			maxRipples: 48,
+		},
 	},
 	socials: [
 		{ label: "GitHub", href: "https://github.com/Eclipsar1002", icon: "GH" },
