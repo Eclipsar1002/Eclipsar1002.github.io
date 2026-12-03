@@ -38,14 +38,16 @@ const folders = [...new Set(posts.map(post => post.id.split('/').slice(0, -1).jo
 			placeholder={labels.search}
 			class="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/30"
 		/>
-		{folders.length > 0 && <details class="blog-folder mt-4" data-blog-folder>
-			<summary aria-label="按文件夹筛选文章"><span data-folder-label>全部文件夹</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
-			<div class="blog-folder-menu" aria-label="文章文件夹">
+		{folders.length > 0 && <div class="blog-folder mt-4">
+			<details data-blog-folder>
+				<summary aria-label="按文件夹筛选文章" aria-controls="blog-folder-menu"><span data-folder-label>全部文件夹</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+			</details>
+			<div id="blog-folder-menu" class="blog-folder-menu" popover="manual" aria-label="文章文件夹">
 				<button type="button" data-folder-value="" aria-pressed="true">全部文件夹</button>
 				<button type="button" data-folder-value="__root" aria-pressed="false">未分类（根目录）</button>
 				{folders.map(folder => <button type="button" data-folder-value={folder} aria-pressed="false">{folder}</button>)}
 			</div>
-		</details>}
+		</div>}
 		<div class="mt-4 flex flex-wrap gap-2">
 			<button
 				type="button"
@@ -86,15 +88,17 @@ const folders = [...new Set(posts.map(post => post.id.split('/').slice(0, -1).jo
 
 <style>
 	.blog-folder { position: relative; width: fit-content; max-width: 100%; color: #d4d4d8; font-size: .875rem; }
-	.blog-folder summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .6rem .85rem; border: 1px solid #ffffff26; border-radius: .65rem; background: #18181bd9; cursor: pointer; list-style: none; transition: background .15s, border-color .15s; }
+	.blog-folder summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .6rem .85rem; border: 1px solid #ffffff26; border-radius: .65rem; background: rgb(137 177 205 / 6%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 rgb(218 237 250 / 5%); cursor: pointer; list-style: none; transition: background .15s, border-color .15s; }
 	.blog-folder summary::-webkit-details-marker { display: none; }
-	.blog-folder summary:hover, .blog-folder[open] summary { background: #202023ed; border-color: #ffffff40; }
+	.blog-folder summary:hover, .blog-folder:has(details[open]) summary { background: rgb(155 196 225 / 11%); border-color: rgb(195 220 239 / 30%); }
 	.blog-folder summary svg { flex-shrink: 0; transition: transform .15s; }
-	.blog-folder[open] summary svg { transform: rotate(180deg); }
-	.blog-folder-menu { position: absolute; z-index: 30; top: calc(100% + .5rem); left: 0; min-width: 100%; width: max-content; max-width: min(22rem, calc(100vw - 5rem)); max-height: 18rem; overflow: auto; scrollbar-width: none; padding: .35rem; border: 1px solid #ffffff24; border-radius: .75rem; background: #151517f5; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 20px 60px #0008; }
+	.blog-folder:has(details[open]) summary svg { transform: rotate(180deg); }
+	.blog-folder-menu { position: fixed; z-index: 30; inset: auto; margin: 0; min-width: var(--folder-trigger-width, 8rem); width: max-content; max-width: min(22rem, calc(100vw - 5rem)); max-height: 18rem; overflow: auto; scrollbar-width: none; padding: .35rem; border: 1px solid rgb(198 223 242 / 22%); border-radius: .75rem; background: linear-gradient(145deg, rgb(174 207 231 / 10%), rgb(174 207 231 / 3%)), rgb(15 29 41 / 42%); backdrop-filter: blur(20px) saturate(115%); -webkit-backdrop-filter: blur(20px) saturate(115%); box-shadow: 0 12px 36px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(220 239 251 / 8%); }
+	.blog-folder details:not([open]) + .blog-folder-menu { display: none; }
 	.blog-folder-menu::-webkit-scrollbar { display: none; }
 	.blog-folder-menu button { display: block; width: 100%; padding: .6rem .8rem; border-radius: .4rem; text-align: left; overflow-wrap: anywhere; color: #d4d4d8; background: transparent; cursor: pointer; transition: background .15s, color .15s; }
-	.blog-folder-menu button:hover, .blog-folder-menu button[aria-pressed="true"] { background: #ffffff12; color: #fafafa; }
+	.blog-folder-menu button:hover { background: rgb(164 204 233 / 10%); color: #fafafa; }
+	.blog-folder-menu button[aria-pressed="true"] { background: rgb(164 204 233 / 13%); color: #eef7ff; box-shadow: inset 0 0 0 1px rgb(195 224 245 / 9%); }
 	.blog-folder :focus-visible { outline: 1px solid #ffffff70; outline-offset: 2px; }
 </style>
 
@@ -155,13 +159,35 @@ const folders = [...new Set(posts.map(post => post.id.split('/').slice(0, -1).jo
 			filterCards();
 		}));
 		if (folder) {
-			const onOutside = (event: PointerEvent) => { if (event.target instanceof Node && !folder.contains(event.target)) folder.open = false; };
+			const menu = root.querySelector<HTMLElement>('.blog-folder-menu');
+			const positionMenu = () => {
+				if (!folder.open || !menu?.matches(':popover-open')) return;
+				const trigger = folder.getBoundingClientRect();
+				menu.style.setProperty('--folder-trigger-width', trigger.width + 'px');
+				const menuBounds = menu.getBoundingClientRect();
+				const top = trigger.bottom + 8 + menuBounds.height > window.innerHeight - 12 && trigger.top > menuBounds.height + 20
+					? trigger.top - menuBounds.height - 8 : trigger.bottom + 8;
+				menu.style.left = Math.max(12, Math.min(trigger.left, window.innerWidth - menuBounds.width - 12)) + 'px';
+				menu.style.top = top + 'px';
+			};
+			const syncMenu = () => {
+				if (folder.open) { menu?.showPopover(); positionMenu(); }
+				else if (menu?.matches(':popover-open')) menu.hidePopover();
+			};
+			folder.addEventListener('toggle', syncMenu);
+			window.addEventListener('resize', positionMenu);
+			document.addEventListener('scroll', positionMenu, true);
+			document.addEventListener('astro:before-swap', () => {
+				window.removeEventListener('resize', positionMenu);
+				document.removeEventListener('scroll', positionMenu, true);
+			}, { once: true });
+			const onOutside = (event: PointerEvent) => { if (event.target instanceof Node && !folder.parentElement?.contains(event.target)) folder.open = false; };
 			document.addEventListener('pointerdown', onOutside);
 			document.addEventListener('astro:before-swap', () => document.removeEventListener('pointerdown', onOutside), { once: true });
-			folder.addEventListener('keydown', event => {
+			folder.parentElement?.addEventListener('keydown', event => {
 				if (event.key === 'Escape') { folder.open = false; folder.querySelector('summary')?.focus(); }
 				if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-					event.preventDefault(); folder.open = true;
+					event.preventDefault(); folder.open = true; syncMenu();
 					const current = folderOptions.indexOf(document.activeElement as HTMLButtonElement);
 					const next = current < 0 ? (event.key === 'ArrowDown' ? 0 : folderOptions.length - 1) : (current + (event.key === 'ArrowDown' ? 1 : -1) + folderOptions.length) % folderOptions.length;
 					folderOptions[next]?.focus();
