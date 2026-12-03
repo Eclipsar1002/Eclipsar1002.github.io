@@ -48,7 +48,7 @@ const games = items.map((item) => (typeof item === 'string' ? { label: item } : 
 			);
 
 			return game.href ? (
-				<a
+				<a data-glass-light
 					href={game.href}
 					class:list={[
 						'group flex gap-4 rounded-lg border border-white/10 bg-white/[0.03] p-5 transition',
@@ -58,7 +58,7 @@ const games = items.map((item) => (typeof item === 'string' ? { label: item } : 
 					{content}
 				</a>
 			) : (
-				<article class="flex gap-4 rounded-lg border border-white/10 bg-white/[0.03] p-5">
+				<article data-glass-light class="flex gap-4 rounded-lg border border-white/10 bg-white/[0.03] p-5">
 					{content}
 				</article>
 			);

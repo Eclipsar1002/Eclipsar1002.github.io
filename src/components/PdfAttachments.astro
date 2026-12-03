@@ -12,7 +12,7 @@ function previewUrl(file: string) {
 }
 ---
 
-{attachments.length > 0 && <section class="mt-8 rounded-lg border border-white/15 bg-white/5 p-5" aria-label="PDF 附件">
+{attachments.length > 0 && <section data-glass-light class="mt-8 rounded-lg border border-white/15 bg-white/5 p-5" aria-label="PDF 附件">
   <h2 class="text-lg font-medium text-white">PDF 附件</h2>
   <ul class="mt-4 space-y-4">
     {attachments.map(({ name, file }, index) => <li class="pdf-attachment">

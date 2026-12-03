@@ -1,6 +1,6 @@
 ---
 import HomeEnhancements from '../components/HomeEnhancements.astro';
-import SocialIcon from '../components/SocialIcon.astro';
+import ContentActivity from '../components/ContentActivity.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
 import RandomPoem from '../components/RandomPoem.astro';
 import { getLocaleFromUrl, getSiteConfig } from '../config/site';
@@ -24,19 +24,7 @@ const timeSeparator = locale === 'zh' ? '：' : ':';
 			<MusicPlayer playlistId={siteConfig.music?.playlistId ?? ''} />
 		</div>
 		</div>
-		<div data-glass-light class="mx-auto mt-8 max-w-3xl rounded-lg border border-white/10 bg-white/[0.04] p-5 md:mx-0 md:p-6">
-			<div class="flex flex-wrap justify-center gap-3">
-				{siteConfig.quickLinks.map((item) => (
-					<a
-						href={item.href}
-						class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
-					>
-						<SocialIcon icon={item.icon} label={item.label} class="h-6 w-6" />
-						{item.label}
-					</a>
-				))}
-			</div>
-		</div>
+		<ContentActivity locale={locale} />
 	</div>
 
 	<div class="order-1 md:order-2">

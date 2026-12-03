@@ -20,13 +20,13 @@ const linkClass = 'grid min-w-0 content-start gap-1 rounded-lg border border-whi
 {(previous || next) && (
 	<nav aria-label={labels.navigation} class="mt-12 grid gap-3 border-t border-white/10 pt-6 sm:grid-cols-2">
 		{previous && (
-			<a href={previous.href} rel="prev" class={linkClass}>
+			<a data-glass-light href={previous.href} rel="prev" class={linkClass}>
 				<span class="text-sm text-zinc-400"><span aria-hidden="true">← </span>{labels.previous}</span>
 				<span class="break-words text-sm font-medium leading-6 text-white">{previous.title}</span>
 			</a>
 		)}
 		{next && (
-			<a href={next.href} rel="next" class:list={[linkClass, 'sm:col-start-2 sm:text-right']}>
+			<a data-glass-light href={next.href} rel="next" class:list={[linkClass, 'sm:col-start-2 sm:text-right']}>
 				<span class="text-sm text-zinc-400">{labels.next}<span aria-hidden="true"> →</span></span>
 				<span class="break-words text-sm font-medium leading-6 text-white">{next.title}</span>
 			</a>

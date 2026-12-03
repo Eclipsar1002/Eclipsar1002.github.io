@@ -19,7 +19,7 @@ const siteConfig = getSiteConfig(getLocaleFromUrl(Astro.url));
 	</h1>
 	{intro && <p class="mt-6 max-w-2xl whitespace-pre-line text-lg leading-8 text-zinc-400">{intro}</p>}
 	<div class="mt-10 grid gap-4 md:grid-cols-3">
-		<a href={`mailto:${siteConfig.email}`} class="rounded-lg border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/30">
+		<a data-glass-light href={`mailto:${siteConfig.email}`} class="rounded-lg border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/30">
 			<p class="inline-flex items-center gap-2 text-sm text-zinc-500">
 				<SocialIcon icon={siteConfig.emailIcon} label="Email" class="h-6 w-6" />
 				Email
@@ -27,7 +27,7 @@ const siteConfig = getSiteConfig(getLocaleFromUrl(Astro.url));
 			<p class="mt-3 break-words text-lg font-semibold text-white">{siteConfig.email}</p>
 		</a>
 		{siteConfig.socials.slice(0, 2).map((item) => (
-			<a href={item.href} target="_blank" class="rounded-lg border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/30">
+			<a data-glass-light href={item.href} target="_blank" class="rounded-lg border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/30">
 				<p class="inline-flex items-center gap-2 text-sm text-zinc-500">
 					<SocialIcon icon={item.icon} label={item.label} class="h-6 w-6" />
 					{item.label}

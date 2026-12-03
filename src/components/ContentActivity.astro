@@ -1,0 +1,182 @@
+---
+import { getCollection } from 'astro:content';
+import { getPublishedBlogPosts } from '../utils/blog';
+import { getEntryTitle } from '../utils/content';
+import { cleanContentSlug } from '../config/i18n';
+import { momentUrl } from '../lib/moments';
+
+interface Props { locale?: 'zh' | 'en' }
+interface Activity { id: string; title: string; type: 'article' | 'moment' | 'project'; href: string; timestamp: number }
+const { locale = 'zh' } = Astro.props;
+const zh = locale === 'zh';
+const blogPath = zh ? '/blog' : '/en/blog';
+const [posts, moments, projects] = await Promise.all([
+	getPublishedBlogPosts(),
+	getCollection('moments', ({ data }) => !data.draft),
+	getCollection('projects'),
+]);
+const dayLength = 86_400_000;
+// Use Shanghai calendar days so UTC build hosts do not shift late-night updates.
+const dayFormat = new Intl.DateTimeFormat('en-CA', {
+	timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+const dateKey = (date: Date) => dayFormat.format(date);
+const todayKey = dateKey(new Date());
+const today = new Date(`${todayKey}T00:00:00Z`);
+const start = new Date(today.valueOf() - 364 * dayLength);
+const startKey = start.toISOString().slice(0, 10);
+const gridStart = new Date(start.valueOf() - start.getUTCDay() * dayLength);
+const weekCount = Math.ceil(((today.valueOf() - gridStart.valueOf()) / dayLength + 1) / 7);
+const activities = new Map<string, Map<string, Activity>>();
+const typeLabels = { article: zh ? '文章' : 'Article', moment: zh ? '动态' : 'Moment', project: zh ? '项目' : 'Project' };
+
+function addActivity(activity: Omit<Activity, 'timestamp'>, dates: Date[]) {
+	if (dateKey(dates[0]) > todayKey) return;
+	for (const date of dates) {
+		const day = dateKey(date);
+		if (day < startKey || day > todayKey) continue;
+		if (!activities.has(day)) activities.set(day, new Map());
+		// One item counts once per calendar day, even if it was published and edited.
+		const previous = activities.get(day)!.get(activity.id);
+		if (!previous || previous.timestamp < date.valueOf()) {
+			activities.get(day)!.set(activity.id, { ...activity, timestamp: date.valueOf() });
+		}
+	}
+}
+
+for (const post of posts) {
+	addActivity({ id: `article:${post.id}`, type: 'article', title: getEntryTitle(post), href: `${blogPath}/${zh ? post.id : cleanContentSlug(post.id)}` },
+		[post.data.pubDate, ...(post.data.updatedDate ? [post.data.updatedDate] : [])]);
+}
+for (const moment of moments) {
+	const excerpt = (moment.body ?? '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[#*_>`\n\r]+/g, ' ').trim().slice(0, 42);
+	addActivity({ id: `moment:${moment.id}`, type: 'moment', title: moment.data.title || excerpt || (zh ? '一条新动态' : 'A new moment'), href: momentUrl(moment.id) }, [moment.data.pubDate]);
+}
+// Translations are the same project. Prefer the current language, with a working fallback.
+const uniqueProjects = new Map<string, (typeof projects)[number]>();
+for (const project of projects) {
+	const id = cleanContentSlug(project.id);
+	if (!uniqueProjects.has(id) || project.data.lang === locale) uniqueProjects.set(id, project);
+}
+for (const [id, project] of uniqueProjects) {
+	const path = project.data.lang === 'en' ? '/en/projects' : '/projects';
+	const slug = project.data.lang === 'en' ? cleanContentSlug(project.id) : project.id;
+	addActivity({ id: `project:${id}`, type: 'project', title: project.data.title, href: `${path}/${slug}` }, [project.data.date]);
+}
+
+const days = Array.from({ length: weekCount * 7 }, (_, index) => {
+	const date = new Date(gridStart.valueOf() + index * dayLength);
+	const key = date.toISOString().slice(0, 10);
+	const entries = [...(activities.get(key)?.values() ?? [])].sort((a, b) => b.timestamp - a.timestamp || a.id.localeCompare(b.id));
+	const count = entries.length;
+	const visible = key >= startKey && key <= todayKey;
+	const dayText = zh ? `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日` : key;
+	const description = count
+		? `${dayText} · ${zh ? `${count} 次更新` : `${count} update${count === 1 ? '' : 's'}`}\n${entries.map(entry => `${typeLabels[entry.type]} · ${entry.title}`).join('\n')}`
+		: `${dayText} · ${zh ? '无更新' : 'No updates'}`;
+	return { key, date, count, visible, description, href: entries[0]?.href, week: Math.floor(index / 7) };
+});
+
+const monthLabels: { label: string; week: number }[] = [];
+for (const day of days) {
+	if (!day.visible || (day.key !== startKey && day.date.getUTCDate() !== 1)) continue;
+	// Avoid collisions between the partial months at the two edges.
+	if (day.week > weekCount - 3) continue;
+	if (monthLabels.length && day.week - monthLabels.at(-1)!.week < 3) monthLabels.pop();
+	monthLabels.push({ week: day.week, label: zh ? `${day.date.getUTCMonth() + 1}月` : day.date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }) });
+}
+const totals = { article: 0, moment: 0, project: 0 };
+for (const entries of activities.values()) for (const entry of entries.values()) totals[entry.type]++;
+const total = totals.article + totals.moment + totals.project;
+const latestKey = [...activities.keys()].sort().at(-1);
+const latestText = latestKey ? (zh ? latestKey.replace(/-/g, '.') : latestKey) : '';
+const years = start.getUTCFullYear() === today.getUTCFullYear() ? `${today.getUTCFullYear()}` : `${start.getUTCFullYear()} — ${today.getUTCFullYear()}`;
+const sourceLinks = [
+	{ label: typeLabels.article, href: blogPath, count: totals.article },
+	{ label: typeLabels.moment, href: '/moments/', count: totals.moment },
+	{ label: typeLabels.project, href: zh ? '/projects' : '/en/projects', count: totals.project },
+];
+---
+
+<section data-content-activity data-glass-light class="content-activity" aria-label={zh ? '近一年动态、文章和项目的更新日历' : 'Articles, moments, and projects updated in the past year'} style={`--activity-weeks: ${weekCount}`}>
+	<div class="activity-heading">
+		<p class="activity-title">A little update</p>
+		<span class="activity-years">{years}</span>
+	</div>
+	<div class="activity-chart">
+		<div class="activity-months" aria-hidden="true">
+			{monthLabels.map(month => <span style={`grid-column: ${month.week + 1} / span 3`}>{month.label}</span>)}
+		</div>
+		<div class="activity-grid">
+			{days.map(day => day.visible ? (
+				day.href ? <a href={day.href} class="activity-cell has-update" data-day={day.key} data-level={Math.min(day.count, 4)} title={day.description} aria-label={day.description} />
+				: <span class="activity-cell" data-day={day.key} data-level="0" title={day.description} />
+			) : <span class="activity-cell is-outside" aria-hidden="true" />)}
+		</div>
+	</div>
+	<div class="activity-summary">
+		<p>{zh ? '近一年' : 'Past year'}<span class="activity-count">{total}</span>{zh ? '次更新' : 'updates'}</p>
+		<div class="activity-legend" aria-label={zh ? '颜色越亮，当天更新越多' : 'Brighter colors mean more updates'}>
+			<span>{zh ? '少' : 'Less'}</span>
+			{[0, 1, 2, 3, 4].map(level => <i data-level={level} aria-hidden="true" />)}
+			<span>{zh ? '多' : 'More'}</span>
+		</div>
+	</div>
+	<div class="activity-sources" aria-label={zh ? '更新来源' : 'Update sources'}>{sourceLinks.map(source => <a href={source.href}>{source.label}<span>{source.count}</span></a>)}</div>
+	<div class="activity-footer">
+		<span>{latestText ? `${zh ? '最近更新' : 'Last update'} ${latestText}` : (zh ? '等待新的文字落下' : 'A new story is on its way')}</span>
+		<span class="activity-timezone">{zh ? '北京时间' : 'UTC+8'}</span>
+	</div>
+</section>
+
+<style>
+	.content-activity {
+		--activity-gap: clamp(1.5px, .16vw, 2.5px);
+		margin: 2rem auto 0;
+		min-width: 0;
+		padding: 1.15rem 1.25rem 1rem;
+		border: 1px solid rgb(195 218 237 / 14%);
+		border-radius: .65rem;
+		background: rgb(158 193 218 / 2.5%);
+		font-family: var(--font-sans);
+		color: #a1a1aa;
+	}
+	.activity-heading, .activity-summary, .activity-footer, .activity-legend {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.activity-title { margin: 0; font-size: .58rem; font-weight: 400; letter-spacing: .15em; text-transform: uppercase; color: #a1a1aa; }
+	.activity-years { color: #a1a1aa; font-size: .65rem; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+	.activity-chart { margin-top: 1.1rem; }
+	.activity-months { display: grid; grid-template-columns: repeat(var(--activity-weeks), minmax(0, 1fr)); column-gap: var(--activity-gap); margin-bottom: .45rem; color: #a1a1aa; font-size: .58rem; line-height: 1; }
+	.activity-months span { white-space: nowrap; }
+	.activity-grid { display: grid; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(var(--activity-weeks), minmax(0, 1fr)); grid-auto-flow: column; gap: var(--activity-gap); }
+	.activity-cell, .activity-legend i { display: block; aspect-ratio: 1; min-width: 0; border-radius: 1.5px; background: rgb(170 199 223 / 11%); box-shadow: inset 0 0 0 1px rgb(188 213 235 / 5%); }
+	.activity-cell[data-level='1'], .activity-legend i[data-level='1'] { background: #5d88a7; box-shadow: inset 0 0 0 1px rgb(159 199 227 / 20%); }
+	.activity-cell[data-level='2'], .activity-legend i[data-level='2'] { background: #7ba6c5; }
+	.activity-cell[data-level='3'], .activity-legend i[data-level='3'] { background: #86b0cd; }
+	.activity-cell[data-level='4'], .activity-legend i[data-level='4'] { background: #b5d7ec; }
+	.activity-cell.is-outside { visibility: hidden; }
+	.has-update { transition: filter 150ms ease; }
+	.has-update:hover, .has-update:focus-visible { position: relative; z-index: 1; outline: 1.5px solid #d3e8f6; outline-offset: 2px; filter: brightness(1.3); }
+	.activity-summary { margin-top: 1rem; gap: .5rem; font-size: .7rem; }
+	.activity-summary p { margin: 0; color: #a1a1aa; white-space: nowrap; }
+	.activity-count { margin: 0 .3rem; color: #e4e4e7; font-size: .8rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+	.activity-legend { gap: 3px; color: #a1a1aa; font-size: .6rem; }
+	.activity-legend span:first-child { margin-right: 3px; }
+	.activity-legend span:last-child { margin-left: 3px; }
+	.activity-legend i { width: 7px; height: 7px; }
+	.activity-sources { display: flex; align-items: center; gap: 1rem; margin-top: .7rem; font-size: .65rem; color: #a1a1aa; }
+	.activity-sources a { display: inline-flex; align-items: center; gap: .35rem; }
+	.activity-sources a:hover { color: #e5f3ff; }
+	.activity-sources a span { color: #d4d4d8; font-variant-numeric: tabular-nums; }
+	.activity-timezone { color: #a1a1aa; font-size: .6rem; }
+	.activity-footer { margin-top: .85rem; padding-top: .7rem; border-top: 1px solid rgb(195 218 237 / 8%); gap: .5rem; color: #a1a1aa; font-size: .65rem; }
+
+	a:focus-visible { outline: 1px solid #b5d7ec; outline-offset: 4px; border-radius: 2px; }
+	@media (max-width: 767px) { .content-activity { max-width: 28rem; --activity-gap: 2px; } }
+	@media (max-width: 380px) { .activity-title { letter-spacing: .08em; } }
+	@media (max-width: 359px) { .content-activity { padding-inline: 1rem; --activity-gap: 1.5px; } .activity-months { font-size: .5rem; } }
+	@media (prefers-reduced-motion: reduce) { .has-update { transition: none; } }
+</style>
