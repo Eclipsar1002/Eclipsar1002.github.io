@@ -56,4 +56,98 @@ O-Voxel 表达能力强，但原始数据量很大。一个 1024³ 的资产如�
 
 ***
 
-灵活对偶网格
+### 整体路线图
+
+| 阶段 | 代表工作 | 怎么做出 3D | 主要短板 |
+| --- | --- | --- | --- |
+| ① SDS（得分蒸馏采样） | DreamFusion、Magic3D、ProlificDreamer | 用 2D 扩散模型逐资产优化 NeRF/mesh | 慢、跨视角不一致 |
+| ② 多视角扩散 + 重建/贴图 | Zero-1-to-3、MVDream、SyncDreamer、Wonder3D；One-2-3-45、InstantMesh、DreamGaussian | 一次生成同一物体的多张一致视图 → SfM/NeRF/3DGS 重建，或投影/优化贴图到 mesh | 多视图仍有残余不一致；细节有限 |
+| ③ 两阶段前馈（这段话的重点） | 形状模型：CLAY、CraftsMan、Hunyuan3D-DiT、Step1X-3D、TripoSG；纹理模型：TEXTure、TexGen、Hunyuan3D-Paint | 先由“mesh 生成模型”出形状，再由“texture diffusion”出材质 | 多视图烘焙对齐、**外观与几何分离**（TRELLIS.2 批评的对象） |
+| ④ 原生端到端隐空间 | TRELLIS（SLAT）、TRELLIS.2 | 在学到的 3D latent 上做 flow matching，直接生成几何+材质 | 三阶段级联等 |
+
+DS 每次随机渲一个视角 → 2D 扩散模型给去噪残差 → 反传优化 3D 参数。
+
+没有跨视角约束，不同视角颜色纹理对不上，效率低。
+
+多视角扩散，一次联合生成同一物体从不同相机看到的若干图
+
+Zero-1-to-3 用 3 个标量位姿，Plücker 是逐像素的完整光线几何
+
+(**m**, **d**),**m**=**o**×**d**
+
+其中 $(m, d)$ 就是这条空间直线的 **Plücker 坐标**
+
+多视角扩散只给你一堆图片，还要变成 3D，两种接法：
+
+1. **经典几何重建**：把多视图丢给 **SfM**（Structure-from-Motion，如 COLMAP：特征匹配 → 估计相机位姿 → 稀疏点云），再做稠密重建，或用 NeRF/3DGS 优化。例如 One-2-3-45 用 SfM 从 4 张生成视图恢复相机和几何；DreamGaussian 是多视图 → 3DGS 优化。
+2. **已有 mesh，只解决“贴图”**：投影——把各视角图像按相机参数投影到 mesh 表面，按可见性融合；或者可微渲染——直接优化 UV 贴图/顶点色去拟合多视角图像；或者干脆在 UV 空间用扩散模型画纹理（TexGen）。代表：TEXTure（逐区域涂出纹理）、Hunyuan3D-Paint（多视图 PBR 扩散 + 烘焙融合）。
+
+开源管线的主流做法是先训一个生成mesh的模型，再训一个texture diffusion
+
+1. 图——>mesh，现在隐空间生成场的latent,再用等值面把场变成三角网络，等值面相当于一张隐式的，连续的面，还没有顶点和三角形
+2. 专门生成纹理的扩散模型，条件在 mesh 的法线渲染图/图片上，输出多视角 PBR 图或 UV 贴图，再烘焙回 mesh。
+
+![](/uploads/20261221-213041.png)
+
+所有小立方体拼起来，得到一整张三角网络
+
+![](/uploads/20261221-213142.png)
+
+mesh生成模型经常拿大规模3D资产的 mesh 表面**随机采样点云**，然后训练一个VEA，编码器把点云压成一组latent向量，解码器是一个 query 网络——输入任意空间点 x，输出它是“内部/外部”或 SDF 值
+
+生成模型只学怎么生成这些latent，生成 latent → query 网络得到 SDF/occupancy 场 → 用 Marching Cubes / FlexiCubes 等提成 mesh
+
+**mesh(顶点加三角形的面片）——mesh表面撒点记录坐标（还有法线）——得到点云，点云无序，因此下一步网络必须对点云不敏感——学会可逆映射点云 ⇄ 一串 latent 向量 ⇄ 可以查询的标量场——在latent空间中学生成**
+
+**编码器（点云 → latent）**
+
+- 输入 N 个点，每个点先做位置编码（把 xyz 变成高维特征）。
+- 点与点之间做**交叉注意力**，让每个点去“看”全局，把无序点云压成**固定个数的 latent 向量**（如几百个，属于 VecSet 这种“无序特征向量集合”）。
+- 你可以把这组 latent 理解成：把整个形状的信息压缩进了 K 个“编码位”，每个向量大致对应形状的某块区域，但彼此没有固定顺序。
+
+**解码器 / query 网络（latent + 任意点 x → 场值）**
+
+- 它不做整块重建，而是像查字典：输入“任意空间点 x 的坐标编码”，让 x 和那组 latent 做交叉注意力，输出**一个数**——x 在物体内部的概率（occupancy）或到表面的有符号距离（SDF）。
+- 也就是说，解码器定义了一个函数 `f(x) = Decoder(latent, x)`。这正好就是上一轮讲的“场”：每个空间点一个数。
+- **监督信号**来自原始 mesh：在空间里随机撒很多点，能直接算出这些点是在 mesh 内部还是外部（occupancy 真值），或者到表面的距离（SDF 真值）。拿这些真值训练 query 网络，让它输出的场和真实几何一致。训练时不需要“抽网格”这一步，所以简单稳定。
+
+latent（生成模型输出）
+
+   │  对 3D 网格上每个采样点 x 逐个 query
+
+   ▼
+
+f(x)：occupancy / SDF 数值网格（比如 256³）
+
+   │  Marching Cubes / FlexiCubes / Dual Contouring
+
+   ▼
+
+三角网格（顶点 V + 三角形 F）
+
+***
+
+### TRELLIS
+
+![](/uploads/v2-b6df2ac4460362717e1f8484df118511_r.png)
+
+对于一个[3D资产](https://zhida.zhihu.com/search?content_id=255220481&content_type=Article&match_order=1&q=3D%E8%B5%84%E4%BA%A7&zhida_source=entity)，首先从密集的视角（从球面上采150个视角）进行渲染（输入518*518），用*[_DINOv2_](https://zhida.zhihu.com/search?content_id=255220481&content_type=Article&match_order=1&q=DINOv2&zhida_source=entity)*作为通用的图像特征提取器，对渲染出的图片做特征提取。DINOv2会将图片提取成[1024, 37, 37]大小的patch（把图像切成14\**14的小块)。同时，我们会对3D资产本身进行处理，将其进行体素化（只保留与物体表面相交的活跃体素），离散成若干voxel。在TRELLIS的实现中，[空间分辨率](https://zhida.zhihu.com/search?content_id=255220481&content_type=Article&match_order=1&q=%E7%A9%BA%E9%97%B4%E5%88%86%E8%BE%A8%E7%8E%87&zhida_source=entity)选取的是64×64×64，在其最后使用的通用数据集上，这样做平均会得到20k个voxel，不同的资产可能导出不同数量的voxel。然后将刚才得到的patch，反投影进这个这些voxel里，每个[体素](https://zhida.zhihu.com/search?content_id=255220481&content_type=Article&match_order=2&q=%E4%BD%93%E7%B4%A0&zhida_source=entity)上会有1024维的特征。
+
+每个活跃体素的中心投到 150 张特征图上，看它落在哪个像素，就取那个位置所属 patch 的 1024 维向量；再把 150 个视角取平均，得到该体素的 **f_i ∈ R¹⁰²⁴**。真实管线还会判断可见性，对被遮挡的视角做丢弃或加权。
+
+结构VAE+SLAT VAE，SLAT同时编码几何与外观
+
+**结构 VAE（E_S / D_S）：压缩“体素布局”**
+
+- 输入是形状 `[b, 1, 64, 64, 64]` 的二值占用网格（活跃 = 1）。
+- E_S、D_S 是纯 3D 卷积网络（通道 32/128/512 对应 64³/32³/16³，没有 self-attention）。
+- 输出 latent S 的形状是 `[b, 8, 16, 16, 16]`：空间每维 ÷4，总数值从 262,144 → **32,768**（÷8）。
+- 再解码回 64³ 二值网格——**这个解码出来的 64³ 活跃体素布局才叫 “Sparse Structure”**；`[b, 8, 16, 16, 16]` 只是它的压缩 latent S，笔记里这两个名字混了。
+- 损失用 **Dice**（正样本只有约 8%，二分类极不平衡），官方配置另有很小的 KL（λ = 1e-3）。
+- 为什么需要它：① 把离散的 0/1 变成连续值，后面才好做 flow matching；② 生成阶段不必处理 262,144 个格子，只需生成一个 16³ = **4,096** 个位置的小网格。
+
+**SLAT VAE（E / D）：压缩“每个体素的特征”**
+
+- 输入是活跃体素序列：每个体素的 1024 维 f_i，加上体素坐标的正弦位置编码（变长序列）。
+- 编码器 E 是 transformer：12 层 3D 窗口注意力（Swin，窗口 8³，宽 768，12 头，带 QK RMSNorm）。
+- 每个体素被压到 **8 维** z_i（配置 `latent_channels: 8`）。8 维 z_i 与坐标 p_i 合起来就是 SLAT：z = {(z_i, p_i)}。数值量：20K × 1024 = 2048 万 → 20K × 8 = 16 万（**128×** 压缩）。
